@@ -5,22 +5,43 @@ slides:
   - image: dummy.png
     caption: This is the <b>dummy</b> screenshot.
     steps:
-      - ellipse: { box: [0.32, 0.405, 0.40, 0.055] } # the search box
-      - type: { box: [0.35, 0.405, 0.17, 0.055], text: slideguide }
-      - arrow: { from: [0.77, 0.58], to: [0.69, 0.47] } # towards "AI Mode"
-      - click: { on: [0.385, 0.512] } # "Create images"
-      - underline: { box: [0.9, 0.04, 0.03, 0.018] } # "Images", top right
+      # the search box
+      - ellipse:
+          box: [0.32, 0.405, 0.40, 0.055]
+      - type:
+          box: [0.35, 0.405, 0.17, 0.055]
+          text: slideguide
+      # towards "AI Mode"
+      - arrow:
+          from: [0.77, 0.58]
+          to: [0.69, 0.47]
+      # "Create images"
+      - click:
+          on: [0.385, 0.512]
+      # "Images", top right
+      - underline:
+          box: [0.9, 0.04, 0.03, 0.018]
       - path:
-          {
-            d: "M0.30 0.69 C0.38 0.73 0.46 0.65 0.54 0.69 S0.68 0.73 0.74 0.69",
-          }
+          d: >-
+            M0.30 0.69
+            C0.38 0.73 0.46 0.65 0.54 0.69
+            S0.68 0.73 0.74 0.69
   - image: dummy2.png
-    caption: This is the <b>second</b> dummy screenshot.
+    caption: This is the <b>second</b> screenshot.
     steps:
-      - rectangle: { box: [0.165, 0.008, 0.435, 0.015] } # the search bar
-      - zoom: { box: [0.17, 0.045, 0.40, 0.11] } # the AI overview
-      - highlight: { box: [0.314, 0.0615, 0.109, 0.0085] }
-      - highlight: { box: [0.178, 0.0695, 0.106, 0.0085] }
-      - pan: { to: [0.3, 0.14] }
-      - wait: { ms: 400 }
-      - zoom: {} # back out
+      # the search bar
+      - rectangle:
+          box: [0.165, 0.008, 0.435, 0.015]
+      # the AI overview
+      - zoom:
+          box: [0.17, 0.045, 0.40, 0.11]
+      - highlight:
+          box: [0.314, 0.0615, 0.109, 0.0085]
+      - highlight:
+          box: [0.178, 0.0695, 0.106, 0.0085]
+      - pan:
+          to: [0.3, 0.14]
+      - wait:
+          ms: 400
+      # back out
+      - zoom: {}
