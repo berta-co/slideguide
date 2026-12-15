@@ -12,13 +12,13 @@ export async function findConfig(dir: string): Promise<string | undefined> {
   }
 }
 
-/** Loads `slideguide.config.*` from the guide's folder; `defaultConfig` when there is none. Re-reads it after it changes. */
+/** Loads `slideguide.config.*` from the guide's folder; `defaultConfig` when there is none. Re-reads it after its content changes (the module cache is keyed by a hash of the text, as a modified time can repeat within a millisecond). */
 export async function loadConfig(dir: string): Promise<Config> {
   const path = await findConfig(dir);
   if (!path) return defaultConfig;
   let config: unknown;
   try {
-    config = (await import(`${path}?t=${Bun.file(path).lastModified}`)).default;
+    config = (await import(`${path}?v=${Bun.hash(await Bun.file(path).text())}`)).default;
   } catch (e) {
     throw new Error(`Could not load ${path}: ${e instanceof Error ? e.message : String(e)}`);
   }
