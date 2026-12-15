@@ -30,13 +30,18 @@ slides:
     caption: <b>Name</b> the workspace.
     steps:
       - zoom:
-          box: [0.25, 0.36, 0.50, 0.40]
+          box: [0.25, 0.37, 0.50, 0.15]
       - type:
           box: [0.2695, 0.4132, 0.4609, 0.0691]
           text: Acme Inc.
       # the team size
+      - pan:
+          to: [0.5, 0.597]
       - click:
           on: [0.5, 0.597]
+      # the continue button
+      - pan:
+          to: [0.55, 0.703]
       - rectangle:
           box: [0.355, 0.658, 0.382, 0.09]
       - zoom: {}
