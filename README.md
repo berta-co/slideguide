@@ -4,9 +4,18 @@ Turn screenshots and a small `.yml` (or `.json`) file into an animated, annotate
 
 **Requires [Bun](https://bun.sh) (1.2.21 or later).** The package ships TypeScript source and its CLI uses Bun's YAML parser, file API and server.
 
+Run it without installing, install it globally, or add it to a project:
+
 ```sh
-bun add @berta.co/slideguide      # the CLI is then `bunx slideguide dev guide.yml`
+bunx @berta.co/slideguide dev guide.yml      # no install
+
+bun add -g @berta.co/slideguide              # global: then just `slideguide dev guide.yml`
+slideguide dev guide.yml                     #   (needs ~/.bun/bin on your PATH, which the Bun installer sets up)
+
+bun add -d @berta.co/slideguide              # in a project: `bunx slideguide dev guide.yml`
 ```
+
+`npm install -g @berta.co/slideguide` works too, as long as Bun is installed: the command starts with `#!/usr/bin/env bun`.
 
 Work in progress. The guide file today:
 
