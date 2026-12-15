@@ -29,6 +29,30 @@ bun src/cli.ts dev guide.yml
 
 See `docs/design.md` for where this is going.
 
+## Custom transitions
+
+`fade`, `slide` and `none` are built in. To add your own, put a `slideguide.config.ts` next to the guide:
+
+```ts
+import { z } from "zod";
+import { defineConfig, defineTransition } from "slideguide/config";
+
+export default defineConfig({
+  transitions: [
+    defineTransition({
+      name: "drop",
+      params: z.object({ distance: z.number().default(50) }), // optional; becomes `transition: { type: drop, distance: 30 }`
+      css: `...`,                                              // optional; injected once
+      animate({ from, to, direction, duration, params }) {     // optional; runs on every slide change
+        return [to.animate([{ transform: `translateY(${-params.distance * direction}%)` }, { transform: "none" }], { duration })];
+      },
+    }),
+  ],
+});
+```
+
+Then `transition: drop` (or the object form) is valid in the guide. `animate` returns the Web Animations it started; the outgoing slide stays visible (`.sg-leaving`) until they finish, and they are cancelled if the reader moves on early. `bun src/cli.ts schema guide.yml` writes a `schema.json` next to the guide that includes your transitions, for editor autocomplete.
+
 ## License
 
 MIT

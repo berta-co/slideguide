@@ -1,9 +1,17 @@
 import css from "./player.css" with { type: "text" };
+import type { Transition } from "./config.ts";
 import type { Guide } from "./schema.ts";
 
 export type Controller = { readonly index: number; go(i: number): void; next(): void; previous(): void; destroy(): void };
 
 const CHEVRON = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+
+/** `--sg-duration` in milliseconds (the CSS value may be in s or ms). */
+function durationMs(el: Element): number {
+  const v = getComputedStyle(el).getPropertyValue("--sg-duration").trim();
+  const n = parseFloat(v);
+  return n >= 0 ? (v.endsWith("ms") ? n : n * 1000) : 450;
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, parent?: Element): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -13,8 +21,12 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, parent?:
 }
 
 /** Mounts a slideshow of `guide` into `root`. Image paths are resolved against `base`. Vanilla DOM, no dependencies. */
-export function mount(root: HTMLElement, guide: Guide, options: { base?: string; bust?: string; start?: number } = {}): Controller {
-  const { base = "", bust = "" } = options;
+export function mount(
+  root: HTMLElement,
+  guide: Guide,
+  options: { base?: string; bust?: string; start?: number; transitions?: Transition<any>[] } = {},
+): Controller {
+  const { base = "", bust = "", transitions = [] } = options;
   if (!document.getElementById("sg-style")) {
     const style = document.createElement("style");
     style.id = "sg-style";
@@ -25,7 +37,17 @@ export function mount(root: HTMLElement, guide: Guide, options: { base?: string;
   const box = el("section", "sg", root);
   box.setAttribute("aria-roledescription", "carousel");
   box.setAttribute("aria-label", guide.title ?? "Guide");
-  box.dataset.transition = guide.transition ?? "fade";
+  // The transition: a built-in (CSS only) or a registered one, with its parameters when the guide gives them.
+  const ref = guide.transition ?? "fade";
+  const { type: transitionName, ...params } = typeof ref === "string" ? { type: ref } : ref;
+  const transition = transitions.find((t) => t.name === transitionName);
+  box.dataset.transition = transitionName;
+  if (transition?.css && !document.querySelector(`style[data-sg-transition="${transitionName}"]`)) {
+    const style = document.createElement("style");
+    style.dataset.sgTransition = transitionName;
+    style.textContent = transition.css;
+    document.head.append(style);
+  }
   const viewport = el("div", "sg-viewport", box);
   viewport.tabIndex = 0;
   const track = el("div", "sg-track", viewport);
@@ -67,7 +89,23 @@ export function mount(root: HTMLElement, guide: Guide, options: { base?: string;
   });
 
   let index = 0;
+  let started = false; // the first slide is shown without a transition
+  let token = 0;
+  let running: Animation[] = [];
+  let leaving: HTMLElement | undefined;
+
+  /** Ends the transition in progress: cancels its animations and lets the outgoing slide go. */
+  function settle() {
+    token++;
+    running.forEach((a) => a.cancel());
+    running = [];
+    leaving?.classList.remove("sg-leaving");
+    leaving = undefined;
+  }
+
   function go(i: number) {
+    const was = index;
+    settle();
     index = Math.min(n - 1, Math.max(0, i));
     slides.forEach((s, j) => {
       s.classList.toggle("sg-current", j === index);
@@ -79,6 +117,20 @@ export function mount(root: HTMLElement, guide: Guide, options: { base?: string;
     dots.forEach((d, j) => (j === index ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")));
     prev.disabled = index === 0;
     next.disabled = index === n - 1;
+    if (started && index !== was && transition?.animate) {
+      const from = slides[was]!;
+      from.classList.add("sg-leaving"); // stays visible, under the new slide, while it animates
+      leaving = from;
+      try {
+        const out = transition.animate({ from, to: slides[index]!, direction: index > was ? 1 : -1, duration: durationMs(box), params, root: box });
+        running = out ? [out].flat() : [];
+      } catch (e) {
+        console.error(`slideguide: transition "${transitionName}" failed`, e);
+      }
+      const mine = token;
+      void Promise.allSettled(running.map((a) => a.finished)).then(() => mine === token && settle());
+    }
+    started = true;
   }
 
   prev.addEventListener("click", () => go(index - 1));

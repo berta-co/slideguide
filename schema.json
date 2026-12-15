@@ -7,7 +7,7 @@
       "type": "string"
     },
     "transition": {
-      "description": "How one slide gives way to the next: fade (default), slide or none.",
+      "description": "How one slide gives way to the next: fade, slide, none. Default: fade.",
       "type": "string",
       "enum": [
         "fade",

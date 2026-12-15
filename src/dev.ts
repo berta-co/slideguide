@@ -1,21 +1,24 @@
 import { watch } from "node:fs";
 import { dirname, resolve, sep } from "node:path";
 import { loadGuide } from "./load.ts";
+import { findConfig } from "./load-config.ts";
 
 const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>slideguide</title>
 <link id="user-css" rel="stylesheet" href="/style.css">
 <style>:where(#guide){width:min(960px,100%);height:70vh}</style>
 <h1 id="t"></h1><div id="guide"></div>
 <script type="module">
-import { mount } from "/player.js";
+import * as sg from "/player.js";
 const app = document.getElementById("guide");
 let ctl;
+const fail = (message) => { ctl = undefined; const e = document.createElement("div"); e.className = "err"; e.textContent = message; app.replaceChildren(e); };
 async function render() {
   document.getElementById("user-css").href = "/style.css?t=" + Date.now();
   const d = await (await fetch("/guide.json")).json();
-  if (d.error) { ctl = undefined; const e = document.createElement("div"); e.className = "err"; e.textContent = d.error; app.replaceChildren(e); return; }
+  if (sg.error) return fail(sg.error);
+  if (d.error) return fail(d.error);
   document.getElementById("t").textContent = d.guide.title ?? "";
-  ctl = mount(app, d.guide, { base: "/files/", bust: "?t=" + Date.now(), start: ctl?.index ?? 0 });
+  ctl = sg.mount(app, d.guide, { base: "/files/", bust: "?t=" + Date.now(), start: ctl?.index ?? 0, transitions: sg.transitions });
 }
 await render();
 // The guide or an image changed ("message"), or the server itself restarted after a code change (a reconnect).
@@ -26,12 +29,25 @@ events.onopen = () => { if (opened) location.reload(); opened = true; };
 </script>`;
 
 const srcDir = new URL(".", import.meta.url).pathname;
-/** The player, bundled for the browser on every request, so an edit to player.ts or player.css shows on the next reload. */
-const player = () =>
-  Bun.build({ entrypoints: [srcDir + "player.ts"], target: "browser" }).then((r) => {
+/**
+ * The player and the guide folder's slideguide.config.* (if any), bundled for the browser on every request, so an edit to either
+ * shows on the next reload. A config that does not build is reported in the page instead of leaving it blank.
+ */
+async function player(root: string): Promise<string> {
+  const config = await findConfig(root);
+  const entry =
+    `export { mount } from ${JSON.stringify(srcDir + "player.ts")};\n` +
+    (config ? `import config from ${JSON.stringify(config)};\nexport const transitions = config.transitions ?? [];` : `export const transitions = [];`);
+  try {
+    const r = await Bun.build({ entrypoints: ["slideguide-entry.ts"], files: { "slideguide-entry.ts": entry }, target: "browser" });
     if (!r.success) throw new Error(r.logs.join("\n"));
-    return r.outputs[0]!.text();
-  });
+    return await r.outputs[0]!.text();
+  } catch (e) {
+    // Bun reports a failed build as an AggregateError whose own message says nothing; the reasons are in `errors`.
+    const reasons = e instanceof AggregateError ? e.errors.map((x) => x?.message ?? String(x)) : [e instanceof Error ? e.message : String(e)];
+    return `export const error = ${JSON.stringify(reasons.join("\n"))}; export const mount = null; export const transitions = [];`;
+  }
+}
 
 /** Live preview: serves the guide and reloads the page when the file or an image changes. */
 export function dev(file: string, port = 3000) {
@@ -45,7 +61,7 @@ export function dev(file: string, port = 3000) {
     timer = setTimeout(() => clients.forEach((c) => c.enqueue(enc.encode("data: reload\n\n"))), 50);
   };
   watch(root, { recursive: true }, reload); // the guide, its images and its style.css
-  watch(srcDir, (_, name) => /^player\./.test(name ?? "") && reload()); // the player itself, while working on slideguide
+  watch(srcDir, (_, name) => /^(player|config)\./.test(name ?? "") && reload()); // the player itself, while working on slideguide
 
   const server = Bun.serve({
     port,
@@ -58,7 +74,7 @@ export function dev(file: string, port = 3000) {
         const css = Bun.file(resolve(root, "style.css"));
         return new Response((await css.exists()) ? css : "", { headers: { "content-type": "text/css; charset=utf-8", "cache-control": "no-store" } });
       }
-      if (url.pathname === "/player.js") return new Response(await player(), { headers: { "content-type": "text/javascript; charset=utf-8" } });
+      if (url.pathname === "/player.js") return new Response(await player(root), { headers: { "content-type": "text/javascript; charset=utf-8" } });
       if (url.pathname === "/guide.json") {
         try {
           return Response.json({ guide: await loadGuide(path) });

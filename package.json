@@ -9,7 +9,8 @@
   },
   "exports": {
     "./schema": "./src/schema.ts",
-    "./schema.json": "./schema.json"
+    "./schema.json": "./schema.json",
+    "./config": "./src/config.ts"
   },
   "scripts": {
     "dev": "bun --watch src/cli.ts dev example/guide.yml",
