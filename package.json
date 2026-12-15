@@ -1,0 +1,25 @@
+{
+  "name": "slideguide",
+  "version": "0.0.0",
+  "description": "Annotated screenshot guides from a .yml or .json file.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "slideguide": "src/cli.ts"
+  },
+  "exports": {
+    "./schema": "./src/schema.ts"
+  },
+  "scripts": {
+    "dev": "bun src/cli.ts dev example/guide.yml",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  }
+}
