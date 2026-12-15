@@ -18,13 +18,15 @@
    (--sg-ar) is set by the player once the image has loaded. Coordinates in the guide are fractions of this box. */
 .sg-stage { position: absolute; top: 0; left: 0; aspect-ratio: var(--sg-ar, 1.6); width: max(100cqw, calc(100cqh * var(--sg-ar, 1.6))); }
 .sg-stage img { display: block; width: 100%; height: 100%; }
-/* What steps draw. Its lines take the text color of .sg (or set `stroke` on .sg-layer or a step's own class, such as .sg-ellipse). */
+/* What steps draw. Its lines take the text color of .sg by default; set `stroke` / `stroke-width` (in image pixels) on .sg-layer
+   or on a step's own class, such as .sg-ellipse. */
 .sg-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.sg-layer * { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+/* :where() gives these defaults no specificity, so any rule of yours wins whatever the order of the stylesheets. */
+:where(.sg-layer *) { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
 .sg-slide:not(.sg-current) img[loading="lazy"] { display: none; }
 .sg-caption { margin: 0; flex: none; }
 .sg-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; }
-.sg-arrow svg { width: 1.5em; height: 1.5em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:where(.sg-arrow svg) { width: 1.5em; height: 1.5em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sg-prev { left: 0; }
 .sg-next { right: 0; }
 .sg-dots { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; justify-content: center; }

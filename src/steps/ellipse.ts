@@ -20,7 +20,7 @@ export const ellipse = defineStep({
     el.setAttribute("rx", String(((w * width) / 2) * Math.SQRT2));
     el.setAttribute("ry", String(((h * height) / 2) * Math.SQRT2));
     el.setAttribute("pathLength", "1"); // so the stroke can be revealed with a dash from 1 to 0, whatever the size
-    el.style.strokeWidth = String(0.0032 * width);
+    el.setAttribute("stroke-width", String(0.0032 * width)); // an attribute, so the page's CSS (.sg-ellipse { stroke-width }) can override it
     el.style.strokeDasharray = "1";
     layer.append(el);
     return el.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { delay: at, duration, easing: "cubic-bezier(.5,0,.3,1)", fill: "both" });

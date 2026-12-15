@@ -44,7 +44,8 @@ slides:
 Like transitions, steps are extensions: `slideguide/steps` has `ellipse`, `defaultConfig` registers it, and your own go in the config's
 `steps` list (`defineStep({ name, params, duration?, render })`, see `src/steps/ellipse.ts`). `render` adds elements to the overlay
 `ctx.layer` (an SVG in the image's pixels) and returns the Web Animations it started, with `delay: ctx.at`. The marks take the text
-color of the slideshow; set it, or `stroke` on `.sg-layer` / `.sg-ellipse`, in your CSS.
+color of the slideshow by default; your CSS decides the rest, e.g. `.sg-ellipse { stroke: red; stroke-width: 6px }` (widths are in image
+pixels). The player's own rules have no specificity, so yours win whatever the order of the stylesheets.
 
 ## Transitions
 
