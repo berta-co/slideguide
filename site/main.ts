@@ -38,7 +38,7 @@ function setup(root: HTMLElement) {
       if (missing >= 0) throw new Error(`slides.${missing}.image: "${guide.slides[missing]!.image}" is not here. Use ${AVAILABLE.join(", ")}, or an https:// URL`);
       const at = restart ? 0 : Math.min(player?.index ?? 0, guide.slides.length - 1);
       player?.destroy();
-      player = mount(demo, guide, { base: "assets/", config, start: at });
+      player = mount(demo, guide, { base: "assets/", config, start: at, playWhenVisible: "playWhenVisible" in root.dataset });
       playing = text;
       setStatus(`Valid: ${guide.slides.length} slide${guide.slides.length === 1 ? "" : "s"}.`);
     } catch (e) {

@@ -90,7 +90,7 @@ when the slide changes, and fires a `sg:done` event on the slideshow (`detail.in
 ```
 
 **Replay.** A button at the bottom right (`.sg-replay`) plays the current slide's steps again from the start; it is disabled on a slide with
-no steps. From code, `mount(...)` returns a controller with `replay()` next to `go`, `next`, `previous` and `destroy`.
+no steps. `mount(root, guide, { playWhenVisible: true })` holds the steps until the whole slideshow is on screen, so a guide further down the page starts when the reader gets to it. From code, `mount(...)` returns a controller with `replay()` next to `go`, `next`, `previous` and `destroy`.
 
 ## Transitions
 

@@ -27,7 +27,14 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, parent?:
 export function mount(
   root: HTMLElement,
   guide: Guide,
-  options: { base?: string; bust?: string; start?: number; config?: Config } = {},
+  options: {
+    base?: string;
+    bust?: string;
+    start?: number;
+    config?: Config;
+    /** Hold the steps of the first slide until the whole slideshow is in view (a slideshow taller than the screen counts once it fills it). */
+    playWhenVisible?: boolean;
+  } = {},
 ): Controller {
   const { base = "", bust = "", config = {} } = options;
   if (!document.getElementById("sg-style")) {
@@ -119,6 +126,23 @@ export function mount(
     return d;
   });
 
+  // playWhenVisible: steps wait here until the slideshow is fully on screen, once.
+  let opened!: () => void;
+  const inView = options.playWhenVisible ? new Promise<void>((r) => (opened = r)) : undefined;
+  const watcher = inView && typeof IntersectionObserver !== "undefined"
+    ? new IntersectionObserver(
+        ([entry]) => {
+          const fully = entry!.intersectionRatio >= 0.99 || entry!.intersectionRect.height >= innerHeight * 0.99;
+          if (!entry!.isIntersecting || !fully) return;
+          watcher!.disconnect();
+          opened();
+        },
+        { threshold: [0, 0.25, 0.5, 0.75, 0.99, 1] },
+      )
+    : undefined;
+  if (watcher) watcher.observe(box);
+  else opened?.(); // no IntersectionObserver: play at once
+
   let index = 0;
   let started = false; // the first slide is shown without a transition
   let token = 0;
@@ -138,6 +162,10 @@ export function mount(
 
   async function playSteps(i: number) {
     const mine = ++stepsToken;
+    if (inView) {
+      await inView;
+      if (mine !== stepsToken) return; // the reader moved on while it waited
+    }
     const plan = planSteps(guide.slides[i]!.steps, config.steps, reduceMotion());
     if (plan.length) {
       const img = images[i]!;
@@ -248,5 +276,5 @@ export function mount(
   });
 
   go(options.start ?? 0);
-  return { get index() { return index; }, go, next: () => go(index + 1), previous: () => go(index - 1), replay, destroy: () => root.replaceChildren() };
+  return { get index() { return index; }, go, next: () => go(index + 1), previous: () => go(index - 1), replay, destroy: () => { watcher?.disconnect(); root.replaceChildren(); } };
 }
