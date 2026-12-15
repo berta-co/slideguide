@@ -1,7 +1,7 @@
 
 /* Very childish: thick crayon colors that cycle through the marks, a comic font, a candy border. */
 .sg-viewport { border: 5px solid #ff6fb5; border-radius: 28px; }
-.sg-caption { font: 700 1.2rem "Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive; }
+.sg-caption { font: 400 1.2rem "Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive; }
 .sg-n { background: #ff6fb5; color: #fff; }
 .sg-layer > :nth-child(6n+1) { color: #ff2d55; }
 .sg-layer > :nth-child(6n+2) { color: #ff9500; }
