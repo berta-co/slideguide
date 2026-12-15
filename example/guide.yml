@@ -4,5 +4,7 @@ transition: flip
 slides:
   - image: dummy.png
     caption: This is the <b>dummy</b> screenshot.
+    steps:
+      - ellipse: { box: [0.32, 0.395, 0.41, 0.075] } # the search box
   - image: dummy2.png
     caption: This is the <b>second</b> dummy screenshot.

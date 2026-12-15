@@ -1,9 +1,11 @@
 import css from "./player.css" with { type: "text" };
 import type { Config } from "./config.ts";
+import { planSteps } from "./plan.ts";
 import type { Guide } from "./schema.ts";
 
 export type Controller = { readonly index: number; go(i: number): void; next(): void; previous(): void; destroy(): void };
 
+const SVG = "http://www.w3.org/2000/svg";
 const CHEVRON = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
 /** `--sg-duration` in milliseconds (the CSS value may be in s or ms). */
@@ -54,17 +56,34 @@ export function mount(
   const track = el("div", "sg-track", viewport);
   const n = guide.slides.length;
 
+  const images: HTMLImageElement[] = [];
+  const layers: SVGSVGElement[] = [];
   const slides = guide.slides.map((s, i) => {
     const slide = el("div", "sg-slide", track);
     slide.setAttribute("role", "group");
     slide.setAttribute("aria-roledescription", "slide");
     slide.setAttribute("aria-label", `${i + 1} of ${n}`);
     const shot = el("div", "sg-shot", slide);
-    const img = el("img", "", shot);
+    // The stage is the screenshot's own box (it covers the frame, clipped), with the layer that steps draw on laid over it.
+    const stage = el("div", "sg-stage", shot);
+    const img = el("img", "", stage);
     img.src = base + encodeURI(s.image) + bust;
     img.alt = (s.caption ?? "").replace(/<[^>]*>/g, "");
     img.loading = "lazy";
     img.decoding = "async";
+    const layer = document.createElementNS(SVG, "svg");
+    layer.setAttribute("class", "sg-layer");
+    layer.setAttribute("aria-hidden", "true");
+    stage.append(layer);
+    const fit = () => {
+      if (!img.naturalWidth) return;
+      stage.style.setProperty("--sg-ar", String(img.naturalWidth / img.naturalHeight));
+      layer.setAttribute("viewBox", `0 0 ${img.naturalWidth} ${img.naturalHeight}`);
+    };
+    img.addEventListener("load", fit);
+    fit();
+    images.push(img);
+    layers.push(layer);
     const p = el("p", "sg-caption", slide);
     el("span", "sg-n", p).textContent = String(i + 1);
     const text = el("span", "", p);
@@ -95,6 +114,39 @@ export function mount(
   let running: Animation[] = [];
   let leaving: HTMLElement | undefined;
 
+  // Steps: played when a slide has been revealed (after its transition), removed when it is left.
+  const stepAnimations: Animation[][] = slides.map(() => []);
+  let stepsToken = 0;
+  const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function clearSteps(i: number) {
+    stepAnimations[i]!.forEach((a) => a.cancel());
+    stepAnimations[i] = [];
+    layers[i]!.replaceChildren();
+  }
+
+  async function playSteps(i: number) {
+    const mine = ++stepsToken;
+    const plan = planSteps(guide.slides[i]!.steps, config.steps, reduceMotion());
+    if (!plan.length) return;
+    const img = images[i]!;
+    try {
+      await img.decode(); // the steps are laid out in the image's pixels, so wait until it has a size
+    } catch {
+      return;
+    }
+    if (mine !== stepsToken) return; // the reader moved on while it loaded
+    clearSteps(i);
+    for (const { step, params, at, duration } of plan) {
+      try {
+        const out = step.render({ layer: layers[i]!, params, at, duration, width: img.naturalWidth, height: img.naturalHeight, slide: slides[i]!, root: box });
+        if (out) stepAnimations[i]!.push(...[out].flat());
+      } catch (e) {
+        console.error(`slideguide: step "${step.name}" failed`, e);
+      }
+    }
+  }
+
   /** Ends the transition in progress: cancels its animations and lets the outgoing slide go. */
   function settle() {
     token++;
@@ -118,19 +170,29 @@ export function mount(
     dots.forEach((d, j) => (j === index ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")));
     prev.disabled = index === 0;
     next.disabled = index === n - 1;
-    if (started && index !== was && transition?.animate) {
+    const animate = started && index !== was ? transition?.animate : undefined;
+    const animated = !!animate;
+    stepsToken++; // a step run still waiting for its image is stale now
+    // The marks of every slide but this one go. The one being left keeps its marks while its transition plays.
+    slides.forEach((_, j) => j !== index && !(animated && j === was) && clearSteps(j));
+    if (animated) {
       const from = slides[was]!;
       from.classList.add("sg-leaving"); // stays visible, under the new slide, while it animates
       leaving = from;
       try {
-        const out = transition.animate({ from, to: slides[index]!, direction: index > was ? 1 : -1, duration: durationMs(box), params, root: box });
+        const out = animate!({ from, to: slides[index]!, direction: index > was ? 1 : -1, duration: durationMs(box), params, root: box });
         running = out ? [out].flat() : [];
       } catch (e) {
         console.error(`slideguide: transition "${transitionName}" failed`, e);
       }
       const mine = token;
-      void Promise.allSettled(running.map((a) => a.finished)).then(() => mine === token && settle());
-    }
+      void Promise.allSettled(running.map((a) => a.finished)).then(() => {
+        if (mine !== token) return;
+        settle();
+        clearSteps(was);
+        void playSteps(index);
+      });
+    } else void playSteps(index);
     started = true;
   }
 

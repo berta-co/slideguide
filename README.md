@@ -29,6 +29,23 @@ bun src/cli.ts dev guide.yml
 
 See `docs/design.md` for where this is going.
 
+## Steps
+
+A slide can have `steps`: things that happen on its screenshot once the slide is revealed (after its transition). They run in the
+order listed, each starting when the previous one ends. Coordinates are fractions (0..1) of the image.
+
+```yaml
+slides:
+  - image: fill.png
+    steps:
+      - ellipse: { box: [0.32, 0.395, 0.41, 0.075] }   # [x, y, width, height]: draws an ellipse around it
+```
+
+Like transitions, steps are extensions: `slideguide/steps` has `ellipse`, `defaultConfig` registers it, and your own go in the config's
+`steps` list (`defineStep({ name, params, duration?, render })`, see `src/steps/ellipse.ts`). `render` adds elements to the overlay
+`ctx.layer` (an SVG in the image's pixels) and returns the Web Animations it started, with `delay: ctx.at`. The marks take the text
+color of the slideshow; set it, or `stroke` on `.sg-layer` / `.sg-ellipse`, in your CSS.
+
 ## Transitions
 
 Nothing is built into the player: transitions are extensions. `slideguide/transitions` has `fade`, `slide`, `none` and `flip`,
