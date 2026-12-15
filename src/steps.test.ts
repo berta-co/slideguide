@@ -20,9 +20,33 @@ test("steps are optional, and an ellipse takes a box of fractions", () => {
   expect(parseGuide(slide(box), "g.yml").slides[0]!.steps).toEqual([{ ellipse: { box: [0.1, 0.2, 0.3, 0.4] } }]);
 });
 
-test("the default config registers the ellipse step", () => {
-  expect(defaultConfig.steps?.map((s) => s.name)).toEqual(["ellipse"]);
+test("the default config registers the basic steps", () => {
+  expect(defaultConfig.steps?.map((s) => s.name)).toEqual(["zoom", "pan", "ellipse", "rectangle", "highlight", "underline", "arrow", "path", "type", "click", "wait"]);
 });
+
+// Every step: something valid, and something each of its fields must reject (with the path of the field).
+const BOX = "[0.1, 0.2, 0.3, 0.4]";
+const cases: Record<string, { ok: string[]; bad: [string, string][] }> = {
+  zoom: { ok: ["{}", `{ box: ${BOX} }`], bad: [["{ box: [0.1, 0.2] }", "zoom.box"], ["{ box: [0.1, 0.2, 0, 0.4] }", "zoom.box.2"]] },
+  pan: { ok: ["{ to: [0.5, 0.5] }"], bad: [["{}", "pan.to"], ["{ to: [0.5, 2] }", "pan.to.1"], ["{ to: [0.5] }", "pan.to"]] },
+  ellipse: { ok: [`{ box: ${BOX} }`], bad: [["{}", "ellipse.box"], ["{ box: [0.1, 0.2, 0.3, 1.5] }", "ellipse.box.3"]] },
+  rectangle: { ok: [`{ box: ${BOX} }`], bad: [["{}", "rectangle.box"], ["{ box: [-1, 0, 0.3, 0.4] }", "rectangle.box.0"]] },
+  highlight: { ok: [`{ box: ${BOX} }`], bad: [["{}", "highlight.box"], ["{ box: [0.1, 0.2, 0.3] }", "highlight.box"]] },
+  underline: { ok: [`{ box: ${BOX} }`], bad: [["{}", "underline.box"], ["{ box: [0.1, 0.2, 0.3, 0] }", "underline.box.3"]] },
+  arrow: { ok: ["{ from: [0.1, 0.1], to: [0.5, 0.5] }"], bad: [["{ from: [0.1, 0.1] }", "arrow.to"], ["{ to: [0.5, 0.5] }", "arrow.from"], ["{ from: [0.1, 0.1], to: [5, 0.5] }", "arrow.to.0"]] },
+  path: { ok: ["{ d: M0.1 0.2 C0.2 0.1 0.3 0.3 0.4 0.2 }", "{ d: M0.1 0.2 l0.1 0.1 a0.1 0.1 0 0 1 0.2 0 z }"], bad: [["{}", "path.d"], ["{ d: M0.1 0.2 L0.3 0.3 M0.5 0.5 L0.6 0.6 }", "single M"], ["{ d: 'M0 0 L1 1; alert(1)' }", "path.d"]] },
+  type: { ok: [`{ box: ${BOX}, text: Dana }`], bad: [[`{ box: ${BOX} }`, "type.text"], [`{ box: ${BOX}, text: "" }`, "type.text"], ["{ text: Dana }", "type.box"]] },
+  click: { ok: ["{ on: [0.5, 0.5] }"], bad: [["{}", "click.on"], ["{ on: [0.5, -0.5] }", "click.on.1"]] },
+  wait: { ok: ["{ ms: 0 }", "{ ms: 500 }"], bad: [["{}", "wait.ms"], ["{ ms: -1 }", "wait.ms"], ["{ ms: 1.5 }", "wait.ms"], ["{ ms: 999999 }", "wait.ms"]] },
+};
+for (const [name, { ok, bad }] of Object.entries(cases)) {
+  test(`step ${name}: valid params are accepted`, () => {
+    for (const params of ok) expect(parseGuide(slide(`      - ${name}: ${params}\n`), "g.yml").slides[0]!.steps).toHaveLength(1);
+  });
+  test(`step ${name}: each field is checked, naming the field`, () => {
+    for (const [params, where] of bad) expect(() => parseGuide(slide(`      - ${name}: ${params}\n`), "g.yml")).toThrow(where);
+  });
+}
 
 test("an ellipse box needs four numbers, each a fraction of the image", () => {
   const bad = (b: string) => () => parseGuide(slide(`      - ellipse: { box: ${b} }\n`), "g.yml");
@@ -48,7 +72,7 @@ test("a step has exactly one key", () => {
 });
 
 test("with one step registered a typo is still an unknown step, not a vague error", () => {
-  expect(() => parseGuide(slide("      - ellpse: { box: [0, 0, 1, 1] }\n"), "g.yml")).toThrow('Unknown step "ellpse". Registered: ellipse');
+  expect(() => parseGuide(slide("      - ellpse: { box: [0, 0, 1, 1] }\n"), "g.yml", { steps: [ellipse] })).toThrow('Unknown step "ellpse". Registered: ellipse');
 });
 
 test("a step that takes other params is checked with them, in a list of several steps", () => {
@@ -57,12 +81,19 @@ test("a step that takes other params is checked with them, in a list of several 
   expect(() => parseGuide(slide("      - wait: { ms: no }\n"), "g.yml", config)).toThrow("slides.0.steps.0.wait.ms");
 });
 
+test("a step's duration can depend on its params: wait takes its ms, type grows with its text", () => {
+  const dur = (e: Record<string, unknown>) => planSteps([e], defaultConfig.steps)[0]!.duration;
+  expect(dur({ wait: { ms: 1234 } })).toBe(1234);
+  expect(dur({ type: { box: [0, 0, 1, 1], text: "ab" } })).toBeLessThan(dur({ type: { box: [0, 0, 1, 1], text: "abcdefgh" } }));
+  expect(dur({ type: { box: [0, 0, 1, 1], text: "x".repeat(500) } })).toBe(4000); // capped
+});
+
 test("steps are planned in order, each starting when the previous one ends", () => {
   const plan = planSteps([{ ellipse: { box: [0, 0, 1, 1] } }, { wait: { ms: 1 } }, { ellipse: { box: [0, 0, 1, 1] } }], [ellipse, wait]);
   expect(plan.map((p) => [p.step.name, p.at, p.duration])).toEqual([
-    ["ellipse", 0, ellipse.duration!],
-    ["wait", ellipse.duration!, 100],
-    ["ellipse", ellipse.duration! + 100, ellipse.duration!],
+    ["ellipse", 0, 800],
+    ["wait", 800, 100],
+    ["ellipse", 900, 800],
   ]);
 });
 
@@ -90,9 +121,11 @@ test("planning no steps, or a step that is not registered, plans nothing for the
 
 test("defineConfig merges steps like transitions: added up, a later one replaces a name in place", () => {
   const myEllipse = defineStep({ name: "ellipse", params: z.object({}), render: () => {} });
-  const c = defineConfig(defaultConfig, { steps: [wait] }, { steps: [myEllipse] });
-  expect(c.steps?.map((s) => s.name)).toEqual(["ellipse", "wait"]);
-  expect(c.steps?.[0]).toBe(myEllipse);
+  const extra = defineStep({ name: "extra", params: z.object({}), render: () => {} });
+  const names = defaultConfig.steps!.map((s) => s.name);
+  const c = defineConfig(defaultConfig, { steps: [extra] }, { steps: [myEllipse] });
+  expect(c.steps?.map((s) => s.name)).toEqual([...names, "extra"]);
+  expect(c.steps?.[names.indexOf("ellipse")]).toBe(myEllipse);
   expect(() => defineConfig({ steps: [wait, wait] })).toThrow('Step "wait"');
 });
 

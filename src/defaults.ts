@@ -1,5 +1,5 @@
 import { defineConfig } from "./config.ts";
-import { ellipse } from "./steps/index.ts";
+import { arrow, click, ellipse, highlight, pan, path, rectangle, type, underline, wait, zoom } from "./steps/index.ts";
 import { fade, none, slide } from "./transitions/index.ts";
 
 /**
@@ -9,7 +9,7 @@ import { fade, none, slide } from "./transitions/index.ts";
  */
 export const defaultConfig = defineConfig({
   transitions: [fade, slide, none],
-  steps: [ellipse],
+  steps: [zoom, pan, ellipse, rectangle, highlight, underline, arrow, path, type, click, wait],
   /** Used by a guide that has no `transition` of its own. */
   defaultTransition: "fade",
 });

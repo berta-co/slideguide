@@ -43,6 +43,10 @@ export type StepContext<P = Record<string, unknown>> = {
   /** The image's size in pixels. Coordinates in the guide are fractions of these. */
   width: number;
   height: number;
+  /** The element that holds the screenshot and `layer`. Camera steps (zoom, pan) animate its transform; the marks move with it. */
+  stage: HTMLElement;
+  /** An object shared by all the steps of one slide, in the order they render: how a step knows what the previous one left (e.g. the zoom). */
+  state: Record<string, unknown>;
   /** The `.sg-slide` element and the `.sg` root. */
   slide: HTMLElement;
   root: HTMLElement;
@@ -58,8 +62,8 @@ export type Step<S extends z.ZodType = z.ZodType> = {
   name: string;
   /** Schema of the value after the name in the guide. */
   params: S;
-  /** How long the step takes by default, in ms (800 if not given). */
-  duration?: number;
+  /** How long the step takes in ms (800 if not given), or a function of its params, for a step whose length depends on them. */
+  duration?: number | ((params: z.output<S>) => number);
   render: (ctx: StepContext<z.output<S>>) => Animation | Animation[] | void;
 };
 

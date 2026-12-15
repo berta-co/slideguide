@@ -56,10 +56,89 @@
             "type": "string"
           },
           "steps": {
-            "description": "What happens on the screenshot, in order, each step starting when the previous one ends: ellipse.",
+            "description": "What happens on the screenshot, in order, each step starting when the previous one ends: zoom, pan, ellipse, rectangle, highlight, underline, arrow, path, type, click, wait.",
             "type": "array",
             "items": {
               "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "zoom": {
+                      "type": "object",
+                      "properties": {
+                        "box": {
+                          "description": "What to zoom in on. Leave it out to zoom back out.",
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 1
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 4,
+                          "maxItems": 4
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "zoom"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "pan": {
+                      "type": "object",
+                      "properties": {
+                        "to": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "The point to put in the middle of the view."
+                        }
+                      },
+                      "required": [
+                        "to"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "pan"
+                  ],
+                  "additionalProperties": false
+                },
                 {
                   "type": "object",
                   "properties": {
@@ -107,7 +186,331 @@
                   "additionalProperties": false
                 },
                 {
-                  "not": {}
+                  "type": "object",
+                  "properties": {
+                    "rectangle": {
+                      "type": "object",
+                      "properties": {
+                        "box": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 1
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 4,
+                          "maxItems": 4,
+                          "description": "A rectangle on the image: [x, y, width, height], fractions (0..1) of the image."
+                        }
+                      },
+                      "required": [
+                        "box"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "rectangle"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "highlight": {
+                      "type": "object",
+                      "properties": {
+                        "box": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 1
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 4,
+                          "maxItems": 4,
+                          "description": "A rectangle on the image: [x, y, width, height], fractions (0..1) of the image."
+                        }
+                      },
+                      "required": [
+                        "box"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "highlight"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "underline": {
+                      "type": "object",
+                      "properties": {
+                        "box": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 1
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 4,
+                          "maxItems": 4,
+                          "description": "A rectangle on the image: [x, y, width, height], fractions (0..1) of the image."
+                        }
+                      },
+                      "required": [
+                        "box"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "underline"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "arrow": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "A point on the image: [x, y], fractions (0..1) of the image."
+                        },
+                        "to": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "A point on the image: [x, y], fractions (0..1) of the image."
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "to"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "arrow"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "object",
+                      "properties": {
+                        "d": {
+                          "type": "string",
+                          "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9eE+\\-.,\\s]+$",
+                          "description": "SVG path data with x and y as fractions (0..1) of the image. One continuous stroke."
+                        }
+                      },
+                      "required": [
+                        "d"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "path"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "object",
+                      "properties": {
+                        "box": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 1
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 4,
+                          "maxItems": 4,
+                          "description": "A rectangle on the image: [x, y, width, height], fractions (0..1) of the image."
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "What gets typed."
+                        }
+                      },
+                      "required": [
+                        "box",
+                        "text"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "click": {
+                      "type": "object",
+                      "properties": {
+                        "on": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "A point on the image: [x, y], fractions (0..1) of the image."
+                        }
+                      },
+                      "required": [
+                        "on"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "click"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "wait": {
+                      "type": "object",
+                      "properties": {
+                        "ms": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 60000,
+                          "description": "Milliseconds to wait."
+                        }
+                      },
+                      "required": [
+                        "ms"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "wait"
+                  ],
+                  "additionalProperties": false
                 }
               ]
             }

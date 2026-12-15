@@ -38,14 +38,41 @@ order listed, each starting when the previous one ends. Coordinates are fraction
 slides:
   - image: fill.png
     steps:
-      - ellipse: { box: [0.32, 0.395, 0.41, 0.075] }   # [x, y, width, height]: draws an ellipse around it
+      - ellipse: { box: [0.32, 0.405, 0.40, 0.055] }   # [x, y, width, height]
+      - type: { box: [0.35, 0.405, 0.17, 0.055], text: slideguide }
+      - arrow: { from: [0.77, 0.58], to: [0.69, 0.47] }
 ```
 
-Like transitions, steps are extensions: `slideguide/steps` has `ellipse`, `defaultConfig` registers it, and your own go in the config's
+| Step | Params | What it does |
+|---|---|---|
+| `zoom` | `box` (optional) | zooms in on the box; without one, zooms back out. Marks move with the image |
+| `pan` | `to: [x, y]` | moves the view to a point, at the current zoom |
+| `ellipse` | `box` | draws an ellipse around the box |
+| `rectangle` | `box` | draws the outline of the box |
+| `highlight` | `box` | marks the box like a highlighter, sweeping left to right |
+| `underline` | `box` | draws a line under the box |
+| `arrow` | `from`, `to` | draws an arrow, the head at `to` |
+| `path` | `d` | any SVG path (one stroke), with x and y as fractions of the image |
+| `type` | `box`, `text` | types the text into the box, a character at a time |
+| `click` | `on: [x, y]` | a ripple where a click happens |
+| `wait` | `ms` | pauses before the next step |
+
+Like transitions, steps are extensions: `slideguide/steps` has these, `defaultConfig` registers them, and your own go in the config's
 `steps` list (`defineStep({ name, params, duration?, render })`, see `src/steps/ellipse.ts`). `render` adds elements to the overlay
-`ctx.layer` (an SVG in the image's pixels) and returns the Web Animations it started, with `delay: ctx.at`. The marks take the text
-color of the slideshow by default; your CSS decides the rest, e.g. `.sg-ellipse { stroke: red; stroke-width: 6px }` (widths are in image
-pixels). The player's own rules have no specificity, so yours win whatever the order of the stylesheets.
+`ctx.layer` (an SVG in the image's pixels) or animates `ctx.stage` (what zoom and pan do), and returns the Web Animations it started,
+with `delay: ctx.at`. `ctx.state` is shared by the steps of a slide, in order. `duration` may be a number or a function of the params.
+
+**Looks come from your CSS.** The marks take the text color of the slideshow by default; your CSS decides the rest, e.g.
+`.sg-ellipse { stroke: red; stroke-width: 6px }` (widths are in image pixels), `.sg-highlight { fill: #ffe14d }`, `.sg-type { font-family: ... }`.
+The classes are `.sg-ellipse .sg-rectangle .sg-highlight .sg-underline .sg-arrow-shaft .sg-arrow-head .sg-path .sg-type .sg-click`.
+The player's own rules have no specificity, so yours win whatever the order of the stylesheets.
+
+**When a slide is done** (its transition and all its steps have finished), the player sets `data-attention` on the next button, removes it
+when the slide changes, and fires a `sg:done` event on the slideshow (`detail.index`). Give it any animation you like:
+
+```css
+.sg-next[data-attention] { animation: pulse 1.6s ease-out infinite; }
+```
 
 ## Transitions
 

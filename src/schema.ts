@@ -53,7 +53,7 @@ export function createGuideSchema(config: Pick<Config, "transitions" | "defaultT
     if (keys.length !== 1) return "A step has exactly one key: its name, with its parameters (- ellipse: { box: [...] })";
     return stepNames.includes(keys[0]!)
       ? undefined
-      : `Unknown step ${JSON.stringify(keys[0])}. Registered: ${stepNames.join(", ") || "(none)"}. Register it in slideguide.config.ts (ellipse is in "slideguide/steps"; defaultConfig has it).`;
+      : `Unknown step ${JSON.stringify(keys[0])}. Registered: ${stepNames.join(", ") || "(none)"}. Register it in slideguide.config.ts (the basic steps are in "slideguide/steps"; defaultConfig has them all).`;
   };
   const stepVariants = steps.map((t) => z.strictObject({ [t.name]: t.params }));
   const stepRef: z.ZodType = !stepVariants.length

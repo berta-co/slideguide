@@ -58,6 +58,8 @@ export function mount(
 
   const images: HTMLImageElement[] = [];
   const layers: SVGSVGElement[] = [];
+  const stages: HTMLElement[] = [];
+  const fits: (() => void)[] = [];
   const slides = guide.slides.map((s, i) => {
     const slide = el("div", "sg-slide", track);
     slide.setAttribute("role", "group");
@@ -82,8 +84,10 @@ export function mount(
     };
     img.addEventListener("load", fit);
     fit();
+    fits.push(fit);
     images.push(img);
     layers.push(layer);
+    stages.push(stage);
     const p = el("p", "sg-caption", slide);
     el("span", "sg-n", p).textContent = String(i + 1);
     const text = el("span", "", p);
@@ -128,23 +132,36 @@ export function mount(
   async function playSteps(i: number) {
     const mine = ++stepsToken;
     const plan = planSteps(guide.slides[i]!.steps, config.steps, reduceMotion());
-    if (!plan.length) return;
-    const img = images[i]!;
-    try {
-      await img.decode(); // the steps are laid out in the image's pixels, so wait until it has a size
-    } catch {
-      return;
-    }
-    if (mine !== stepsToken) return; // the reader moved on while it loaded
-    clearSteps(i);
-    for (const { step, params, at, duration } of plan) {
+    if (plan.length) {
+      const img = images[i]!;
       try {
-        const out = step.render({ layer: layers[i]!, params, at, duration, width: img.naturalWidth, height: img.naturalHeight, slide: slides[i]!, root: box });
-        if (out) stepAnimations[i]!.push(...[out].flat());
-      } catch (e) {
-        console.error(`slideguide: step "${step.name}" failed`, e);
+        await img.decode(); // the steps are laid out in the image's pixels, so wait until it has a size
+      } catch {
+        return;
       }
+      if (mine !== stepsToken) return; // the reader moved on while it loaded
+      fits[i]!(); // size the stage now: decode() can resolve before the load event has
+      clearSteps(i);
+      const state: Record<string, unknown> = {}; // shared by this slide's steps, in order
+      for (const { step, params, at, duration } of plan) {
+        try {
+          const out = step.render({
+            layer: layers[i]!, stage: stages[i]!, state, params, at, duration,
+            width: img.naturalWidth, height: img.naturalHeight, slide: slides[i]!, root: box,
+          });
+          if (out) stepAnimations[i]!.push(...[out].flat());
+        } catch (e) {
+          console.error(`slideguide: step "${step.name}" failed`, e);
+        }
+      }
+      // A step that draws nothing (wait) still takes its time: this animation lasts as long as the whole plan.
+      stepAnimations[i]!.push(layers[i]!.animate([], { duration: Math.max(...plan.map((p) => p.at + p.duration)) }));
     }
+    await Promise.allSettled(stepAnimations[i]!.map((a) => a.finished));
+    if (mine !== stepsToken) return; // cancelled: the reader moved on
+    // The slide is done: say so on the next button (style it, e.g. a pulse, in your CSS) and on the root.
+    next.toggleAttribute("data-attention", !next.disabled);
+    box.dispatchEvent(new CustomEvent("sg:done", { detail: { index: i }, bubbles: true }));
   }
 
   /** Ends the transition in progress: cancels its animations and lets the outgoing slide go. */
@@ -170,6 +187,7 @@ export function mount(
     dots.forEach((d, j) => (j === index ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")));
     prev.disabled = index === 0;
     next.disabled = index === n - 1;
+    next.removeAttribute("data-attention"); // the slide being left was done; the new one is not yet
     const animate = started && index !== was ? transition?.animate : undefined;
     const animated = !!animate;
     stepsToken++; // a step run still waiting for its image is stale now

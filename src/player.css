@@ -1,7 +1,8 @@
 /* Layout only: the slideshow fills the element it is mounted in and clips its images to it.
    Colors, borders, spacing, fonts and the look of the controls belong to the page. Hooks:
-   .sg (--sg-duration, data-transition) .sg-viewport .sg-slide .sg-current .sg-leaving .sg-before .sg-after .sg-shot .sg-stage .sg-layer .sg-ellipse
-   .sg-caption .sg-n .sg-arrow .sg-prev .sg-next .sg-dots .sg-dot[aria-current] */
+   .sg (--sg-duration, data-transition) .sg-viewport .sg-slide .sg-current .sg-leaving .sg-before .sg-after .sg-shot .sg-stage .sg-layer
+   (marks, by step:) .sg-ellipse .sg-rectangle .sg-highlight .sg-underline .sg-arrow-shaft .sg-arrow-head .sg-path .sg-type .sg-click
+   .sg-caption .sg-n .sg-arrow .sg-prev .sg-next[data-attention] .sg-dots .sg-dot[aria-current] */
 .sg, .sg * { box-sizing: border-box; }
 .sg { position: relative; width: 100%; height: 100%; }
 .sg-viewport { width: 100%; height: 100%; overflow: hidden; overflow: clip; }
@@ -16,13 +17,15 @@
 .sg-shot { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; overflow: clip; container-type: size; }
 /* The stage is the screenshot's own box: it covers the frame, anchored top-left, and what overflows is clipped. The aspect ratio
    (--sg-ar) is set by the player once the image has loaded. Coordinates in the guide are fractions of this box. */
-.sg-stage { position: absolute; top: 0; left: 0; aspect-ratio: var(--sg-ar, 1.6); width: max(100cqw, calc(100cqh * var(--sg-ar, 1.6))); }
+.sg-stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; /* the camera (zoom, pan) moves it */ aspect-ratio: var(--sg-ar, 1.6); width: max(100cqw, calc(100cqh * var(--sg-ar, 1.6))); }
 .sg-stage img { display: block; width: 100%; height: 100%; }
 /* What steps draw. Its lines take the text color of .sg by default; set `stroke` / `stroke-width` (in image pixels) on .sg-layer
    or on a step's own class, such as .sg-ellipse. */
 .sg-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* :where() gives these defaults no specificity, so any rule of yours wins whatever the order of the stylesheets. */
 :where(.sg-layer *) { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+:where(.sg-highlight) { fill: currentColor; fill-opacity: .3; stroke: none; }
+:where(.sg-type, .sg-type *) { fill: currentColor; stroke: none; }
 .sg-slide:not(.sg-current) img[loading="lazy"] { display: none; }
 .sg-caption { margin: 0; flex: none; }
 .sg-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; }

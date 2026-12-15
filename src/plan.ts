@@ -21,7 +21,8 @@ export function planSteps(steps: Record<string, unknown>[] | undefined, registry
       console.error(`slideguide: unknown step "${name}"`);
       continue;
     }
-    const duration = instant ? 0 : (step.duration ?? DEFAULT_STEP_DURATION);
+    const own = typeof step.duration === "function" ? step.duration(params) : step.duration;
+    const duration = instant ? 0 : (own ?? DEFAULT_STEP_DURATION);
     plan.push({ step, params, at: instant ? 0 : cursor, duration });
     cursor += duration;
   }

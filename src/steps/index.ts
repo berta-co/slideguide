@@ -1,1 +1,11 @@
+export { arrow } from "./arrow.ts";
+export { click } from "./click.ts";
 export { ellipse } from "./ellipse.ts";
+export { highlight } from "./highlight.ts";
+export { pan } from "./pan.ts";
+export { path } from "./path.ts";
+export { rectangle } from "./rectangle.ts";
+export { type } from "./type.ts";
+export { underline } from "./underline.ts";
+export { wait } from "./wait.ts";
+export { zoom } from "./zoom.ts";
