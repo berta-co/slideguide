@@ -4,4 +4,6 @@ TODO:
 - if this is the case, i.e. the simplest way to support mobile and language is to use another .yml file then add a FAQ section with these questions and answers.
 
 - Write a minimal agent skill and instructions how to install it.
+- Add a section "Why"
+- move the comparison section to the very end of the page.
 
