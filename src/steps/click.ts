@@ -13,7 +13,11 @@ export const click = defineStep({
     ring.style.transformBox = "fill-box";
     ring.style.transformOrigin = "center";
     return ring.animate(
-      [{ transform: "scale(.15)", opacity: 1 }, { transform: "scale(1)", opacity: 0 }],
+      [
+        { transform: "scale(.15)", opacity: 0 }, // hidden until the click: "both" fill would otherwise show the first frame during the delay
+        { transform: "scale(.15)", opacity: 1, offset: 0.001 },
+        { transform: "scale(1)", opacity: 0 },
+      ],
       { delay: at, duration, easing: "ease-out", fill: "both" },
     );
   },
