@@ -76,7 +76,7 @@ export function dev(file: string, port = 3000) {
     if (/^slideguide\.config\./.test(name ?? "")) void syncSchema();
     reload();
   }); // the guide, its images, its style.css and its config
-  watch(srcDir, { recursive: true }, (_, name) => /(^|\/)(player|config|defaults|transitions\/)/.test(name ?? "") && reload()); // the player itself, while working on slideguide
+  watch(srcDir, { recursive: true }, (_, name) => /(^|\/)(player|config|defaults|plan|transitions\/|steps\/)/.test(name ?? "") && reload()); // the player itself, while working on slideguide
 
   const server = Bun.serve({
     port,

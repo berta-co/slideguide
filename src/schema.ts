@@ -2,13 +2,19 @@ import { z } from "zod";
 import type { Config } from "./config.ts";
 import { defaultConfig } from "./defaults.ts";
 
-export const Slide = z.object({
+const slideFields = {
   image: z.string().min(1).describe("Path to the screenshot, relative to this file."),
   caption: z.string().optional().describe("Text shown under the screenshot. May contain <b> and <code>."),
-});
+};
+export const Slide = z.object(slideFields);
 
 /** A transition in a guide: its name, or `{ type: <name>, ...params }` for one that takes parameters. */
 export type TransitionRef = string | ({ type: string } & Record<string, unknown>);
+
+/** A step in a slide: one key, the step's name, with its parameters: `{ ellipse: { box: [...] } }`. */
+export type StepRef = Record<string, unknown>;
+
+export type Slide = { image: string; caption?: string; steps?: StepRef[] };
 
 export type Guide = { title?: string; transition?: TransitionRef; slides: Slide[] };
 
@@ -16,7 +22,7 @@ export type Guide = { title?: string; transition?: TransitionRef; slides: Slide[
  * The guide schema for a config: `transition` accepts exactly the transitions it registers. Nothing is built in;
  * `defaultConfig` (src/defaults.ts) is what a guide gets when its folder has no config.
  */
-export function createGuideSchema(config: Pick<Config, "transitions" | "defaultTransition"> = defaultConfig): z.ZodType<Guide> {
+export function createGuideSchema(config: Pick<Config, "transitions" | "defaultTransition" | "steps"> = defaultConfig): z.ZodType<Guide> {
   const transitions = config.transitions ?? [];
   const names = transitions.map((t) => t.name);
   const dup = names.find((n, i) => names.indexOf(n) !== i);
@@ -28,7 +34,7 @@ export function createGuideSchema(config: Pick<Config, "transitions" | "defaultT
     const name = nameOf(iss.input);
     if (name === undefined) return undefined;
     return names.includes(String(name))
-      ? `Invalid options for transition ${JSON.stringify(name)}`
+      ? undefined
       : `Unknown transition ${JSON.stringify(name)}. Registered: ${names.join(", ") || "(none)"}. ` +
           `Register it in slideguide.config.ts (fade, slide, none and flip are in "slideguide/transitions"; defaultConfig has the first three).`;
   };
@@ -37,15 +43,34 @@ export function createGuideSchema(config: Pick<Config, "transitions" | "defaultT
     : withParams.length
       ? z.union([z.enum(names as [string, ...string[]], { error }), ...withParams], { error })
       : z.enum(names as [string, ...string[]], { error });
+  // Steps: a list of one-key objects, one variant per registered step, so the editor can complete the names and check the params.
+  const steps = config.steps ?? [];
+  const stepNames = steps.map((t) => t.name);
+  const dupStep = stepNames.find((n, i) => stepNames.indexOf(n) !== i);
+  if (dupStep) throw new Error(`Step "${dupStep}" is registered twice`);
+  const stepError = (iss: { input?: unknown }) => {
+    const keys = iss.input && typeof iss.input === "object" ? Object.keys(iss.input) : [];
+    if (keys.length !== 1) return "A step has exactly one key: its name, with its parameters (- ellipse: { box: [...] })";
+    return stepNames.includes(keys[0]!)
+      ? undefined
+      : `Unknown step ${JSON.stringify(keys[0])}. Registered: ${stepNames.join(", ") || "(none)"}. Register it in slideguide.config.ts (ellipse is in "slideguide/steps"; defaultConfig has it).`;
+  };
+  const stepVariants = steps.map((t) => z.strictObject({ [t.name]: t.params }));
+  const stepRef: z.ZodType = !stepVariants.length
+    ? z.never({ error: stepError })
+    : z.union(stepVariants as unknown as [z.ZodType, z.ZodType, ...z.ZodType[]], { error: stepError }); // also for one: the same message
+  const slide = z.object({
+    ...slideFields,
+    steps: z.array(stepRef).optional().describe(`What happens on the screenshot, in order, each step starting when the previous one ends: ${stepNames.join(", ") || "(none registered)"}.`),
+  });
   const fallback = config.defaultTransition ? ` Default: ${config.defaultTransition}.` : " Default: none.";
   return z.object({
     title: z.string().optional().describe("Name of the guide."),
     transition: ref.optional().describe(`How one slide gives way to the next: ${names.join(", ") || "(none registered)"}.${fallback}`),
-    slides: z.array(Slide).min(1).describe("The screenshots, in the order they are shown."),
+    slides: z.array(slide).min(1).describe("The screenshots, in the order they are shown."),
   }) as unknown as z.ZodType<Guide>;
 }
 
 /** The guide schema for the default config. */
 export const Guide = createGuideSchema();
 
-export type Slide = z.infer<typeof Slide>;

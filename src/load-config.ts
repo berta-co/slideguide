@@ -23,12 +23,16 @@ export async function loadConfig(dir: string): Promise<Config> {
     throw new Error(`Could not load ${path}: ${e instanceof Error ? e.message : String(e)}`);
   }
   if (!config || typeof config !== "object") throw new Error(`${path}: export a config as the default export (defineConfig({ ... }))`);
-  const { transitions = [], defaultTransition } = config as Config;
+  const { transitions = [], steps = [], defaultTransition } = config as Config;
   for (const t of transitions) {
     if (!t || typeof t.name !== "string" || !t.name) throw new Error(`${path}: every transition needs a name`);
+  }
+  for (const t of steps) {
+    if (!t || typeof t.name !== "string" || !t.name) throw new Error(`${path}: every step needs a name`);
+    if (!t.params || typeof t.render !== "function") throw new Error(`${path}: step "${t.name}" needs params (a zod schema) and render`);
   }
   if (defaultTransition !== undefined && !transitions.some((t) => t.name === defaultTransition)) {
     throw new Error(`${path}: defaultTransition "${defaultTransition}" is not one of its transitions (${transitions.map((t) => t.name).join(", ") || "none"})`);
   }
-  return { ...(config as Config), transitions };
+  return { ...(config as Config), transitions, steps };
 }

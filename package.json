@@ -12,7 +12,8 @@
     "./schema.json": "./schema.json",
     "./config": "./src/config.ts",
     "./transitions": "./src/transitions/index.ts",
-    "./defaults": "./src/defaults.ts"
+    "./defaults": "./src/defaults.ts",
+    "./steps": "./src/steps/index.ts"
   },
   "scripts": {
     "dev": "bun --watch src/cli.ts dev example/guide.yml",

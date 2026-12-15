@@ -40,8 +40,8 @@ test("a transition with params takes { type, ...params } and fills in defaults",
   expect(parseGuide(guide("transition: { type: flip }\n"), "g.yml", config).transition).toEqual({ type: "flip", axis: "y" });
 });
 
-test("rejects params that do not fit the transition, naming it", () => {
-  expect(() => parseGuide(guide("transition: { type: flip, axis: z }\n"), "g.yml", { transitions: [flip] })).toThrow('Invalid options for transition "flip"');
+test("rejects params that do not fit the transition, naming the parameter", () => {
+  expect(() => parseGuide(guide("transition: { type: flip, axis: z }\n"), "g.yml", { transitions: [flip] })).toThrow("transition.axis");
 });
 
 test("a name can not be registered twice", () => {

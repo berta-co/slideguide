@@ -29,6 +29,60 @@
           "caption": {
             "description": "Text shown under the screenshot. May contain <b> and <code>.",
             "type": "string"
+          },
+          "steps": {
+            "description": "What happens on the screenshot, in order, each step starting when the previous one ends: ellipse.",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "ellipse": {
+                      "type": "object",
+                      "properties": {
+                        "box": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 1
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 4,
+                          "maxItems": 4,
+                          "description": "The thing to enclose, as [x, y, width, height], fractions of the image."
+                        }
+                      },
+                      "required": [
+                        "box"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ellipse"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
           }
         },
         "required": [
