@@ -45,8 +45,6 @@ slides:
     steps:
       - zoom:
           box: [0.24, 0.34, 0.52, 0.36]
-      - highlight:
-          box: [0.4271, 0.3735, 0.1458, 0.0325]
       - rectangle:
           box: [0.42, 0.365, 0.16, 0.24]
       # a squiggle under the price

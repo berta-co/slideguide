@@ -41,7 +41,7 @@ async function demo(file: string): Promise<string> {
   const imageBytes = (await Promise.all(local.map((i) => Bun.file(join(example, i)).size))).reduce((a, b) => a + b, 0);
   const fileBytes = Bun.file(join(example, file)).size;
   const kinds = [...new Set(local.map((i) => i.split(".").pop()!.toUpperCase()))].join(" and ");
-  const taking = `<p class="size"><strong>${size(imageBytes + fileBytes)}</strong><span>in all: ${local.length} screenshot${local.length === 1 ? "" : "s"} (${kinds}, ${size(imageBytes)}) and the ${file} file (${size(fileBytes)}).</span></p>`;
+  const taking = `<p class="size"><strong>${size(imageBytes + fileBytes)}</strong><span>${local.length}\u00a0\u00d7\u00a0${kinds} + ${file}</span></p>`;
   const field = (kind: string, name: string, text: string, hidden: boolean) =>
     `<textarea id="${id}-${kind}" data-kind="${kind}" aria-labelledby="${id}-tab-${kind}" aria-describedby="${id}-status" spellcheck="false" autocomplete="off" autocapitalize="off"${hidden ? " hidden" : ""}>${escape(text)}</textarea>`;
   return `<section class="hero" data-demo="${id}" aria-label="${escape(title)}">
