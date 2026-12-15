@@ -71,7 +71,9 @@ h1 {
 .status[data-error] { color: #ff9c97; background: #d92b2622; }
 
 .demo { width: 100%; height: min(72vh, 660px); min-height: 420px; }
-.caption { margin: .75rem 0 0; color: var(--muted); font-size: .9rem; }
+.size { margin: .75rem 0 0; font-size: 1rem; }
+.size strong { font: 700 1.25rem var(--serif); letter-spacing: -.01em; }
+.caption { margin: .4rem 0 0; color: var(--muted); font-size: .9rem; }
 
 /* Reading sections: one narrow column, aligned with the page's left edge. */
 section:not(.intro):not(.hero) { max-width: 46rem; margin: 0 0 4rem; }

@@ -2,7 +2,7 @@
 title: A night at the museum
 transition: fade
 slides:
-  - image: mona-lisa.jpg
+  - image: mona-lisa.avif
     caption: Mona Lisa got a <b>makeover</b>!
     steps:
       # a party hat
@@ -65,7 +65,7 @@ slides:
             M0.80 0.12 C0.76 0.07 0.70 0.11
             0.80 0.17 C0.90 0.11 0.84 0.07
             0.80 0.12
-  - image: scream.jpg
+  - image: scream.avif
     caption: >-
       Out of <b>tokens</b>, one line from done.
     steps:

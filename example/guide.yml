@@ -1,53 +1,61 @@
 # yaml-language-server: $schema=schema.json
-title: Searching Google
+title: Signing up for Lumen
 transition: fade
 slides:
-  - image: google-home.jpg
-    caption: Start on the <b>Google</b> homepage.
+  - image: form-1.avif
+    caption: <b>Create</b> the account.
     steps:
-      # the search box
-      - ellipse:
-          box: [0.283, 0.183, 0.50, 0.022]
-      - type:
-          box: [0.222, 0.184, 0.46, 0.020]
-          text: dog
-      # towards "Images"
-      - arrow:
-          from: [0.72, 0.085]
-          to: [0.853, 0.034]
-      - click:
-          on: [0.853, 0.0225]
-  - image: dog.jpg
-    caption: Search <b>dog</b>, open <b>Images</b>.
-    steps:
-      # the search box
-      - ellipse:
-          box: [0.19, 0.0125, 0.62, 0.0066]
-      # towards the "Images" tab
-      - arrow:
-          from: [0.58, 0.0385]
-          to: [0.45, 0.0283]
-      - click:
-          on: [0.432, 0.0244]
-  - image: dog.jpg
-    caption: The <b>AI overview</b> answers it.
-    steps:
-      # the two facts
       - zoom:
-          box: [0.044, 0.1247, 0.912, 0.0166]
-      - highlight:
-          box: [0.0815, 0.1317, 0.304, 0.0033]
-      - highlight:
-          box: [0.554, 0.1317, 0.307, 0.0033]
-      # nearby places
-      - pan:
-          to: [0.5, 0.2078]
-      # the "Nearby places" heading
-      - underline:
-          box: [0.044, 0.1895, 0.32, 0.0033]
-      - rectangle:
-          box: [0.044, 0.1967, 0.912, 0.0224]
-      - wait:
-          ms: 400
-      # back out
+          box: [0.25, 0.36, 0.50, 0.50]
+      - type:
+          box: [0.2695, 0.4132, 0.4609, 0.0691]
+          text: Ada Lovelace
+      - type:
+          box: [0.2695, 0.5456, 0.4609, 0.0691]
+          text: ada@company.com
+      - type:
+          box: [0.2695, 0.6779, 0.4609, 0.0691]
+          text: "••••••••••"
+      - click:
+          on: [0.5, 0.808]
       - zoom: {}
+  - image: form-2.avif
+    caption: <b>Name</b> the workspace.
+    steps:
+      - zoom:
+          box: [0.25, 0.36, 0.50, 0.40]
+      - type:
+          box: [0.2695, 0.4132, 0.4609, 0.0691]
+          text: Acme Inc.
+      # the team size
+      - click:
+          on: [0.5, 0.597]
+      - rectangle:
+          box: [0.355, 0.658, 0.382, 0.09]
+      - zoom: {}
+  - image: form-3.avif
+    caption: <b>Pick</b> a plan.
+    steps:
+      - zoom:
+          box: [0.24, 0.34, 0.52, 0.36]
+      - highlight:
+          box: [0.4271, 0.3735, 0.1458, 0.0325]
+      - rectangle:
+          box: [0.42, 0.365, 0.16, 0.24]
+      - click:
+          on: [0.5, 0.485]
+      - arrow:
+          from: [0.80, 0.70]
+          to: [0.74, 0.665]
+      - zoom: {}
+  - image: form-4.avif
+    caption: <b>Done!</b> You're in.
+    steps:
+      # the check mark
+      - ellipse:
+          box: [0.4724, 0.3261, 0.0553, 0.0832]
+      - arrow:
+          from: [0.82, 0.30]
+          to: [0.74, 0.465]
+      - click:
+          on: [0.5, 0.4838]

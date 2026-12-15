@@ -14,7 +14,7 @@ await mkdir(join(dist, "assets"), { recursive: true });
 const guide = await loadGuide(join(example, "guide.yml"));
 await Bun.write(join(dist, "guide.json"), JSON.stringify(guide));
 // Every image in the example folder is served, and listed so the editor can tell what a guide may use.
-const images = [...new Bun.Glob("*.{png,jpg,jpeg,webp,gif,svg}").scanSync(example)].sort();
+const images = [...new Bun.Glob("*.{avif,png,jpg,jpeg,webp,gif,svg}").scanSync(example)].sort();
 for (const image of images) await copyFile(join(example, image), join(dist, "assets", image));
 await Bun.write(join(dist, "assets", "images.json"), JSON.stringify(images));
 
@@ -25,6 +25,7 @@ if (!bundle.success) throw new Error(bundle.logs.join("\n"));
 // Each example guide becomes one demo block: an editor (the guide and the stylesheet, as tabs) beside the real player.
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const baseCss = (await Bun.file(join(root, "site/demo.css")).text()).trim();
+const size = (bytes: number) => (bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(bytes < 10240 ? 1 : 0)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 let n = 0;
 async function demo(file: string): Promise<string> {
   const id = `demo-${++n}`;
@@ -33,7 +34,14 @@ async function demo(file: string): Promise<string> {
   const css = baseCss + ((await extra.exists()) ? "\n" + (await extra.text()).trimEnd() : "");
   // The schema comment is for editors, not for the page.
   const yaml = (await Bun.file(join(example, file)).text()).split("\n").filter((l) => !l.startsWith("# yaml-language-server")).join("\n").trim();
-  const title = (await loadGuide(join(example, file))).title ?? file;
+  const guide = await loadGuide(join(example, file));
+  const title = guide.title ?? file;
+  // What the demo takes: the guide file plus each image it uses once (a remote image is not ours to count).
+  const local = [...new Set(guide.slides.map((s) => s.image).filter((i) => !/^https:\/\//.test(i)))];
+  const imageBytes = (await Promise.all(local.map((i) => Bun.file(join(example, i)).size))).reduce((a, b) => a + b, 0);
+  const fileBytes = Bun.file(join(example, file)).size;
+  const kinds = [...new Set(local.map((i) => i.split(".").pop()!.toUpperCase()))].join(" and ");
+  const taking = `<p class="size"><strong>${size(imageBytes + fileBytes)}</strong> in all: ${local.length} screenshot${local.length === 1 ? "" : "s"} (${kinds}, ${size(imageBytes)}) and the ${file} file (${size(fileBytes)}).</p>`;
   const field = (kind: string, name: string, text: string, hidden: boolean) =>
     `<textarea id="${id}-${kind}" data-kind="${kind}" aria-labelledby="${id}-tab-${kind}" aria-describedby="${id}-status" spellcheck="false" autocomplete="off" autocapitalize="off"${hidden ? " hidden" : ""}>${escape(text)}</textarea>`;
   return `<section class="hero" data-demo="${id}" aria-label="${escape(title)}">
@@ -51,6 +59,7 @@ async function demo(file: string): Promise<string> {
     </div>
     <div class="stage">
       <div class="demo" id="${id}-demo" aria-label="${escape(title)}, playing"></div>
+      ${taking}
       <p class="caption">Plays the ${file} you see, and updates as you type. Images: <code class="images"></code>, or any <code>https://</code> URL.</p>
     </div>
   </section>`;

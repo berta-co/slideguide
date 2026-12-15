@@ -133,4 +133,9 @@ MIT
 
 ## Web page
 
+The example guide, `example/guide.yml`, walks through a small mock sign-up form (`example/mock-form/`, four plain HTML pages).
+`bun example/mock-form/shoot.ts` screenshots the pages with headless Chrome, writes them as AVIF (`form-1.avif`...; set `AVIF_QUALITY` to tune,
+needs ImageMagick) and prints where each form field is, as the fractions a guide's steps use. The four screenshots come to 21 KB, because a
+screenshot of a UI is flat colors and text. Any format a browser shows works as an `image`.
+
 `bun run site` builds the project page (`site/`) into `site/dist`: the real player running the example guides in `example/` (`guide.yml` at the top, `paintings.yml` further down), each beside an editor with two tabs: the guide and a stylesheet (`site/demo.css`, plus `site/demo-<name>.css` for a guide that needs more). Editing either updates that demo only. The `Pages` workflow deploys it to GitHub Pages on every push to `main`.
