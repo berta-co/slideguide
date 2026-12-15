@@ -90,9 +90,12 @@ test("example/schema.json matches the example config (run `bun src/cli.ts schema
   expect(await Bun.file(join(dir, "schema.json")).json()).toEqual(guideJsonSchema(await loadConfig(dir)));
 });
 
-test("the example guide is valid with the example config", async () => {
-  const guide = await loadGuide(new URL("../example/guide.yml", import.meta.url).pathname);
-  expect(guide.transition).toBe("flip");
+test("the example guides are valid with the example config, which also registers flip", async () => {
+  const dir = new URL("../example/", import.meta.url).pathname;
+  for (const file of ["guide.yml", "paintings.yml"]) expect((await loadGuide(join(dir, file))).slides.length).toBeGreaterThan(0);
+  const text = "transition: flip\nslides:\n  - image: a.png\n";
+  expect(parseGuide(text, "g.yml", await loadConfig(dir)).transition).toBe("flip");
+  expect(() => parseGuide(text, "g.yml")).toThrow("flip"); // the default config does not have it
 });
 
 test("writeGuideSchema writes schema.json with the config's transitions, and leaves an identical file alone", async () => {

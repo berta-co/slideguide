@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=schema.json
 title: Searching Google
-transition: flip
+transition: fade
 slides:
   - image: google-home.jpg
     caption: Start on the <b>Google</b> homepage.
