@@ -36,7 +36,7 @@ export function createGuideSchema(config: Pick<Config, "transitions" | "defaultT
     return names.includes(String(name))
       ? undefined
       : `Unknown transition ${JSON.stringify(name)}. Registered: ${names.join(", ") || "(none)"}. ` +
-          `Register it in slideguide.config.ts (fade, slide, none and flip are in "slideguide/transitions"; defaultConfig has the first three).`;
+          `Register it in slideguide.config.ts (fade, slide, none and flip are in "@berta.co/slideguide/transitions"; defaultConfig has the first three).`;
   };
   const ref: z.ZodType = !names.length
     ? z.never({ error })
@@ -53,7 +53,7 @@ export function createGuideSchema(config: Pick<Config, "transitions" | "defaultT
     if (keys.length !== 1) return "A step has exactly one key: its name, with its parameters (- ellipse: { box: [...] })";
     return stepNames.includes(keys[0]!)
       ? undefined
-      : `Unknown step ${JSON.stringify(keys[0])}. Registered: ${stepNames.join(", ") || "(none)"}. Register it in slideguide.config.ts (the basic steps are in "slideguide/steps"; defaultConfig has them all).`;
+      : `Unknown step ${JSON.stringify(keys[0])}. Registered: ${stepNames.join(", ") || "(none)"}. Register it in slideguide.config.ts (the basic steps are in "@berta.co/slideguide/steps"; defaultConfig has them all).`;
   };
   const stepVariants = steps.map((t) => z.strictObject({ [t.name]: t.params }));
   const stepRef: z.ZodType = !stepVariants.length

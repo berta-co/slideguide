@@ -2,6 +2,12 @@
 
 Turn screenshots and a small `.yml` (or `.json`) file into an animated, annotated guide.
 
+**Requires [Bun](https://bun.sh) (1.2.21 or later).** The package ships TypeScript source and its CLI uses Bun's YAML parser, file API and server.
+
+```sh
+bun add @berta.co/slideguide      # the CLI is then `bunx slideguide dev guide.yml`
+```
+
 Work in progress. The guide file today:
 
 ```yaml
@@ -57,7 +63,7 @@ slides:
 | `click` | `on: [x, y]` | a ripple where a click happens |
 | `wait` | `ms` | pauses before the next step |
 
-Like transitions, steps are extensions: `slideguide/steps` has these, `defaultConfig` registers them, and your own go in the config's
+Like transitions, steps are extensions: `@berta.co/slideguide/steps` has these, `defaultConfig` registers them, and your own go in the config's
 `steps` list (`defineStep({ name, params, duration?, render })`, see `src/steps/ellipse.ts`). `render` adds elements to the overlay
 `ctx.layer` (an SVG in the image's pixels) or animates `ctx.stage` (what zoom and pan do), and returns the Web Animations it started,
 with `delay: ctx.at`. `ctx.state` is shared by the steps of a slide, in order. `duration` may be a number or a function of the params.
@@ -76,16 +82,16 @@ when the slide changes, and fires a `sg:done` event on the slideshow (`detail.in
 
 ## Transitions
 
-Nothing is built into the player: transitions are extensions. `slideguide/transitions` has `fade`, `slide`, `none` and `flip`,
-and a guide folder with no `slideguide.config.ts` gets `defaultConfig` (`slideguide/defaults`): fade, slide and none, with fade as the
+Nothing is built into the player: transitions are extensions. `@berta.co/slideguide/transitions` has `fade`, `slide`, `none` and `flip`,
+and a guide folder with no `slideguide.config.ts` gets `defaultConfig` (`@berta.co/slideguide/defaults`): fade, slide and none, with fade as the
 default for a guide that names none. A config of your own *replaces* that. `defineConfig` merges the fragments you give it, left to right, so
 pass `defaultConfig` first to keep those and add yours (leave it out to have only your own):
 
 ```ts
 import { z } from "zod";
-import { defineConfig, defineTransition } from "slideguide/config";
-import { defaultConfig } from "slideguide/defaults";
-import { flip } from "slideguide/transitions";
+import { defineConfig, defineTransition } from "@berta.co/slideguide/config";
+import { defaultConfig } from "@berta.co/slideguide/defaults";
+import { flip } from "@berta.co/slideguide/transitions";
 
 const drop = defineTransition({
   name: "drop",

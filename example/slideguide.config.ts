@@ -1,6 +1,6 @@
-import { defineConfig } from "../src/config.ts"; // in your own project: from "slideguide/config"
-import { defaultConfig } from "../src/defaults.ts"; //                                   "slideguide/defaults"
-import { flip } from "../src/transitions/index.ts"; //                                    "slideguide/transitions"
+import { defineConfig } from "../src/config.ts"; // in your own project: from "@berta.co/slideguide/config"
+import { defaultConfig } from "../src/defaults.ts"; //                                   "@berta.co/slideguide/defaults"
+import { flip } from "../src/transitions/index.ts"; //                                    "@berta.co/slideguide/transitions"
 
 /**
  * The transitions this guide can use (`transition: <name>`, or `transition: { type: <name>, <param>: ... }` when it takes

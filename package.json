@@ -1,9 +1,29 @@
 {
-  "name": "slideguide",
+  "name": "@berta.co/slideguide",
   "version": "0.0.0",
   "description": "Annotated screenshot guides from a .yml or .json file.",
-  "type": "module",
+  "keywords": [
+    "screenshots",
+    "guide",
+    "tutorial",
+    "walkthrough",
+    "slideshow",
+    "annotations",
+    "yaml"
+  ],
+  "homepage": "https://github.com/berta-co/slideguide#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/berta-co/slideguide.git"
+  },
+  "bugs": {
+    "url": "https://github.com/berta-co/slideguide/issues"
+  },
   "license": "MIT",
+  "type": "module",
+  "engines": {
+    "bun": ">=1.2.21"
+  },
   "bin": {
     "slideguide": "src/cli.ts"
   },
@@ -14,6 +34,17 @@
     "./transitions": "./src/transitions/index.ts",
     "./defaults": "./src/defaults.ts",
     "./steps": "./src/steps/index.ts"
+  },
+  "files": [
+    "src",
+    "!src/**/*.test.ts",
+    "schema.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "dev": "bun --watch src/cli.ts dev example/guide.yml",

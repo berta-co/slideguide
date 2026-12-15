@@ -1,0 +1,49 @@
+name: Publish
+
+# Every push to main runs the checks. It publishes to npm only when package.json's version is one that is not on npm yet,
+# so a release is: bump "version" in package.json, merge to main. Version 0.0.0 means "not released" and is never published.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing (OIDC) and provenance: no npm token is stored
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
+
+      # Trusted publishing needs npm 11.5.1 or later, which comes with Node 24. The package itself runs on Bun.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Publish if this version is new
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          if [ "$version" = "0.0.0" ]; then
+            echo "$name is at 0.0.0 (unreleased): nothing to publish."
+            exit 0
+          fi
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "$name@$version is already on npm: nothing to publish."
+            exit 0
+          fi
+          echo "Publishing $name@$version"
+          npm publish --provenance --access public
