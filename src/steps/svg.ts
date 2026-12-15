@@ -22,5 +22,13 @@ export const lineWidth = (imageWidth: number) => 0.0032 * imageWidth;
 export function drawLine(el: SVGGeometryElement, { at, duration }: { at: number; duration: number }): Animation {
   el.setAttribute("pathLength", "1");
   el.style.strokeDasharray = "1";
-  return el.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { delay: at, duration, easing: EASE_DRAW, fill: "both" });
+  // A fully hidden dash still leaves a dot where the line starts when the stroke has round caps, so the mark is also transparent until it begins.
+  return el.animate(
+    [
+      { strokeDashoffset: 1, opacity: 0, offset: 0 },
+      { strokeDashoffset: 1, opacity: 1, offset: 0.001, easing: EASE_DRAW },
+      { strokeDashoffset: 0, opacity: 1, offset: 1 },
+    ],
+    { delay: at, duration, fill: "both" },
+  );
 }
