@@ -69,5 +69,6 @@ let html = await Bun.file(join(root, "site/index.html")).text();
 for (const m of [...html.matchAll(/<!--DEMO:([\w.-]+)-->/g)]) html = html.replace(m[0], await demo(m[1]!));
 await Bun.write(join(dist, "index.html"), html);
 await copyFile(join(root, "site/site.css"), join(dist, "site.css"));
+await copyFile(join(root, "site/berta-logo.svg"), join(dist, "berta-logo.svg"));
 await Bun.write(join(dist, ".nojekyll"), "");
 console.log(`Built ${dist}`);
