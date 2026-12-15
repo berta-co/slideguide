@@ -14,8 +14,9 @@ test("describes the fields an editor should offer", () => {
 });
 
 test("a project's transitions and their params appear in its schema", () => {
-  const s = guideJsonSchema([{ name: "spin" }, { name: "flip", params: z.object({ axis: z.enum(["x", "y"]) }) }]) as any;
+  const s = guideJsonSchema({ transitions: [{ name: "spin" }, { name: "flip", params: z.object({ axis: z.enum(["x", "y"]) }) }] }) as any;
   expect(JSON.stringify(s.properties.transition)).toContain('"spin"');
   expect(JSON.stringify(s.properties.transition)).toContain('"axis"');
   expect(s.$id).toBeUndefined();
+  expect(JSON.stringify(s.properties.transition)).not.toContain('"fade"'); // nothing is built in
 });

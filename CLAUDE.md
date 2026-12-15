@@ -22,6 +22,7 @@ Use Bun, not Node.js: `bun`, `bun test`, `bun run`, `bun add`. Bun loads `.env` 
 
 - The package never knows what a screenshot shows or how it was made. No Playwright, no app-specific code.
 - Coordinates are fractions 0..1 of the image; times are milliseconds from when a slide is revealed.
+- Transitions are extensions too: nothing is built into the player. `fade`, `slide`, `none` and `flip` are ordinary `defineTransition`s in `src/transitions/`; `src/defaults.ts` is the config used when a guide folder has none.
 - Actions (zoom, circle, arrow, type, user-defined) are the extension point: each is a params schema, a `plan` to timeline events and a player renderer. Keep new features in that shape.
 - The format must stay easy for an agent to write without reading the code. Grow the schema one step at a time, with a test for each field.
 - Player core is vanilla DOM; the React component is a thin wrapper. React users must not install dev-server tooling.

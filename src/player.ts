@@ -1,5 +1,5 @@
 import css from "./player.css" with { type: "text" };
-import type { Transition } from "./config.ts";
+import type { Config } from "./config.ts";
 import type { Guide } from "./schema.ts";
 
 export type Controller = { readonly index: number; go(i: number): void; next(): void; previous(): void; destroy(): void };
@@ -24,9 +24,9 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, parent?:
 export function mount(
   root: HTMLElement,
   guide: Guide,
-  options: { base?: string; bust?: string; start?: number; transitions?: Transition<any>[] } = {},
+  options: { base?: string; bust?: string; start?: number; config?: Config } = {},
 ): Controller {
-  const { base = "", bust = "", transitions = [] } = options;
+  const { base = "", bust = "", config = {} } = options;
   if (!document.getElementById("sg-style")) {
     const style = document.createElement("style");
     style.id = "sg-style";
@@ -37,11 +37,12 @@ export function mount(
   const box = el("section", "sg", root);
   box.setAttribute("aria-roledescription", "carousel");
   box.setAttribute("aria-label", guide.title ?? "Guide");
-  // The transition: a built-in (CSS only) or a registered one, with its parameters when the guide gives them.
-  const ref = guide.transition ?? "fade";
-  const { type: transitionName, ...params } = typeof ref === "string" ? { type: ref } : ref;
-  const transition = transitions.find((t) => t.name === transitionName);
-  box.dataset.transition = transitionName;
+  // The transition: one the config registers (the player has none of its own), with its parameters when the guide gives them.
+  // A guide with none of its own gets the config's default, and without one the slides switch at once.
+  const ref = guide.transition ?? config.defaultTransition;
+  const { type: transitionName, ...params } = typeof ref === "string" ? { type: ref } : (ref ?? { type: undefined });
+  const transition = config.transitions?.find((t) => t.name === transitionName);
+  if (transitionName) box.dataset.transition = transitionName;
   if (transition?.css && !document.querySelector(`style[data-sg-transition="${transitionName}"]`)) {
     const style = document.createElement("style");
     style.dataset.sgTransition = transitionName;

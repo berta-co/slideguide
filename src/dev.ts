@@ -19,7 +19,7 @@ async function render() {
   if (sg.error) return fail(sg.error);
   if (d.error) return fail(d.error);
   document.getElementById("t").textContent = d.guide.title ?? "";
-  ctl = sg.mount(app, d.guide, { base: "/files/", bust: "?t=" + Date.now(), start: ctl?.index ?? 0, transitions: sg.transitions });
+  ctl = sg.mount(app, d.guide, { base: "/files/", bust: "?t=" + Date.now(), start: ctl?.index ?? 0, config: sg.config });
 }
 await render();
 // The guide or an image changed ("message"), or the server itself restarted after a code change (a reconnect).
@@ -38,7 +38,7 @@ async function player(root: string): Promise<string> {
   const config = await findConfig(root);
   const entry =
     `export { mount } from ${JSON.stringify(srcDir + "player.ts")};\n` +
-    (config ? `import config from ${JSON.stringify(config)};\nexport const transitions = config.transitions ?? [];` : `export const transitions = [];`);
+    `import config from ${JSON.stringify(config ?? srcDir + "defaults.ts")};\nexport { config };`; // no config of its own: the default one
   try {
     const r = await Bun.build({ entrypoints: ["slideguide-entry.ts"], files: { "slideguide-entry.ts": entry }, target: "browser" });
     if (!r.success) throw new Error(r.logs.join("\n"));
@@ -46,7 +46,7 @@ async function player(root: string): Promise<string> {
   } catch (e) {
     // Bun reports a failed build as an AggregateError whose own message says nothing; the reasons are in `errors`.
     const reasons = e instanceof AggregateError ? e.errors.map((x) => x?.message ?? String(x)) : [e instanceof Error ? e.message : String(e)];
-    return `export const error = ${JSON.stringify(reasons.join("\n"))}; export const mount = null; export const transitions = [];`;
+    return `export const error = ${JSON.stringify(reasons.join("\n"))}; export const mount = null; export const config = {};`;
   }
 }
 
@@ -76,7 +76,7 @@ export function dev(file: string, port = 3000) {
     if (/^slideguide\.config\./.test(name ?? "")) void syncSchema();
     reload();
   }); // the guide, its images, its style.css and its config
-  watch(srcDir, (_, name) => /^(player|config)\./.test(name ?? "") && reload()); // the player itself, while working on slideguide
+  watch(srcDir, { recursive: true }, (_, name) => /(^|\/)(player|config|defaults|transitions\/)/.test(name ?? "") && reload()); // the player itself, while working on slideguide
 
   const server = Bun.serve({
     port,

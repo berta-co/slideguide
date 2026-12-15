@@ -6,7 +6,7 @@ Work in progress. The guide file today:
 
 ```yaml
 title: My guide
-transition: fade          # fade (default), slide or none; the speed is the CSS variable --sg-duration
+transition: slide         # fade (default), slide, none; more from slideguide.config.ts. Speed: CSS variable --sg-duration
 slides:
   - image: screenshot.png   # relative to this file
     caption: Click <b>Add</b>.
@@ -29,29 +29,39 @@ bun src/cli.ts dev guide.yml
 
 See `docs/design.md` for where this is going.
 
-## Custom transitions
+## Transitions
 
-`fade`, `slide` and `none` are built in. To add your own, put a `slideguide.config.ts` next to the guide:
+Nothing is built into the player: transitions are extensions. `slideguide/transitions` has `fade`, `slide`, `none` and `flip`,
+and a guide folder with no `slideguide.config.ts` gets `defaultConfig` (`slideguide/defaults`): fade, slide and none, with fade as the
+default for a guide that names none. A config of your own *replaces* that, so spread it to keep them:
 
 ```ts
 import { z } from "zod";
 import { defineConfig, defineTransition } from "slideguide/config";
+import { defaultConfig } from "slideguide/defaults";
+import { flip } from "slideguide/transitions";
+
+const drop = defineTransition({
+  name: "drop",
+  params: z.object({ distance: z.number().default(50) }), // optional; becomes `transition: { type: drop, distance: 30 }`
+  css: `...`,                                              // optional; injected once
+  animate({ from, to, direction, duration, params }) {     // optional; runs on every slide change
+    return [to.animate([{ transform: `translateY(${-params.distance * direction}%)` }, { transform: "none" }], { duration })];
+  },
+});
 
 export default defineConfig({
-  transitions: [
-    defineTransition({
-      name: "drop",
-      params: z.object({ distance: z.number().default(50) }), // optional; becomes `transition: { type: drop, distance: 30 }`
-      css: `...`,                                              // optional; injected once
-      animate({ from, to, direction, duration, params }) {     // optional; runs on every slide change
-        return [to.animate([{ transform: `translateY(${-params.distance * direction}%)` }, { transform: "none" }], { duration })];
-      },
-    }),
-  ],
+  ...defaultConfig,                                        // defaultTransition: "fade"
+  transitions: [...defaultConfig.transitions!, flip, drop],
 });
 ```
 
-Then `transition: drop` (or the object form) is valid in the guide. `animate` returns the Web Animations it started; the outgoing slide stays visible (`.sg-leaving`) until they finish, and they are cancelled if the reader moves on early. `slideguide dev` keeps a `schema.json` next to the guide in step with your transitions (it writes it at start and whenever the config changes), so point the guide at it for editor autocomplete: `# yaml-language-server: $schema=schema.json`. `slideguide schema guide.yml` writes it once without the preview.
+Then `transition: drop` (or the object form) is valid in the guide. `animate` returns the Web Animations it started; the outgoing slide
+stays visible (`.sg-leaving`) until they finish, and they are cancelled if the reader moves on early. `--sg-duration` sets the time.
+A guide that uses a transition the config does not register fails with the list of those it does.
+
+`slideguide dev` keeps a `schema.json` next to the guide in step with the config (at start and whenever it changes), so point the guide at it
+for editor autocomplete: `# yaml-language-server: $schema=schema.json`. `slideguide schema guide.yml` writes it once without the preview.
 
 ## License
 

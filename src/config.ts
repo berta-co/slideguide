@@ -31,7 +31,11 @@ export type Transition<S extends z.ZodObject = z.ZodObject> = {
 };
 
 /** The shape of `slideguide.config.ts` (default export). */
-export type Config = { transitions?: Transition<any>[] };
+export type Config = {
+  transitions?: Transition<any>[];
+  /** The transition of a guide that does not name one. Must be one of `transitions`. Without it such a guide switches at once. */
+  defaultTransition?: string;
+};
 
 /** Gives a transition its types: `params` flows into `animate`'s `ctx.params`. */
 export const defineTransition = <S extends z.ZodObject = z.ZodObject<{}>>(t: Transition<S>): Transition<S> => t;
