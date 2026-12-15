@@ -69,7 +69,8 @@ export function mount(
     // The stage is the screenshot's own box (it covers the frame, clipped), with the layer that steps draw on laid over it.
     const stage = el("div", "sg-stage", shot);
     const img = el("img", "", stage);
-    img.src = base + encodeURI(s.image) + bust;
+    // A remote image is used as it is; a path is resolved against `base` (the guide's folder) and cache-busted.
+    img.src = /^https:\/\//.test(s.image) ? s.image : base + encodeURI(s.image) + bust;
     img.alt = (s.caption ?? "").replace(/<[^>]*>/g, "");
     img.loading = "lazy";
     img.decoding = "async";

@@ -23,7 +23,7 @@ Work in progress. The guide file today:
 title: My guide
 transition: slide         # fade (default), slide, none; more from slideguide.config.ts. Speed: CSS variable --sg-duration
 slides:
-  - image: screenshot.png   # relative to this file
+  - image: screenshot.png   # a path relative to this file, or an https:// URL
     caption: Click <b>Add</b>.
 ```
 

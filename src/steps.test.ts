@@ -136,3 +136,15 @@ test("loadConfig keeps a config's steps and rejects a step without params or ren
   await writeFile(join(dir, "slideguide.config.js"), "export default { steps: [{ name: 's' }] };");
   await expect(loadConfig(dir)).rejects.toThrow('step "s" needs params');
 });
+
+const image = (src: string) => () => parseGuide(`slides:\n  - image: ${src}\n`, "g.yml");
+
+test("an image is a path relative to the guide, or an https:// URL", () => {
+  for (const ok of ["a.png", "shots/step 1.png", "../up.png", "/abs.png", "https://example.com/a.png", "https://cdn.example.com/p/a.png?w=800&v=2"])
+    expect(parseGuide(`slides:\n  - image: '${ok}'\n`, "g.yml").slides[0]!.image).toBe(ok);
+});
+
+test("an image can not use another scheme", () => {
+  for (const bad of ["http://example.com/a.png", "ftp://example.com/a.png", "data:image/png;base64,AAAA", "javascript:alert(1)", "file:///etc/passwd", "https://", "HTTPS://x.com/a.png"])
+    expect(image(`'${bad}'`), bad).toThrow("slides.0.image");
+});

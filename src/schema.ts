@@ -2,8 +2,16 @@ import { z } from "zod";
 import type { Config } from "./config.ts";
 import { defaultConfig } from "./defaults.ts";
 
+/** An https:// URL, or a path with no scheme. */
+export const IMAGE_SOURCE = /^(https:\/\/\S|(?![a-zA-Z][a-zA-Z0-9+.-]*:))/;
+
 const slideFields = {
-  image: z.string().min(1).describe("Path to the screenshot, relative to this file."),
+  image: z
+    .string()
+    .min(1)
+    // An https:// URL, or a path (anything that does not start with a scheme such as http:, ftp:, data: or javascript:).
+    .regex(IMAGE_SOURCE, "Use a path relative to this file, or an https:// URL")
+    .describe("The screenshot: a path relative to this file, or an https:// URL."),
   caption: z.string().optional().describe("Text shown under the screenshot. May contain <b> and <code>."),
 };
 export const Slide = z.object(slideFields);

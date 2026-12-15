@@ -24,7 +24,8 @@
           "image": {
             "type": "string",
             "minLength": 1,
-            "description": "Path to the screenshot, relative to this file."
+            "pattern": "^(https:\\/\\/\\S|(?![a-zA-Z][a-zA-Z0-9+.-]*:))",
+            "description": "The screenshot: a path relative to this file, or an https:// URL."
           },
           "caption": {
             "description": "Text shown under the screenshot. May contain <b> and <code>.",
