@@ -9,8 +9,9 @@ const editor = document.getElementById("yaml") as HTMLTextAreaElement;
 const status = document.getElementById("status")!;
 const initial = editor.value;
 
-// Only the example's images are served here; a remote image works as it does anywhere.
-const AVAILABLE = ["dummy.png", "dummy2.png"];
+// Only the example folder's images are served here; a remote image works as it does anywhere.
+const AVAILABLE: string[] = await (await fetch("assets/images.json")).json();
+for (const el of document.querySelectorAll(".images")) el.textContent = AVAILABLE.join(", ");
 
 let player: Controller | undefined;
 let playing = "";

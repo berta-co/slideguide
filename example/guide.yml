@@ -1,46 +1,37 @@
 # yaml-language-server: $schema=schema.json
-title: Dummy guide
+title: Looking up a dog
 transition: flip
 slides:
-  - image: dummy.png
-    caption: This is the <b>dummy</b> screenshot.
+  - image: dog.jpg
+    caption: Search <b>dog</b>, open <b>Images</b>.
     steps:
       # the search box
       - ellipse:
-          box: [0.32, 0.405, 0.40, 0.055]
-      - type:
-          box: [0.35, 0.405, 0.17, 0.055]
-          text: slideguide
-      # towards "AI Mode"
+          box: [0.19, 0.0125, 0.62, 0.0066]
+      # towards the "Images" tab
       - arrow:
-          from: [0.77, 0.58]
-          to: [0.69, 0.47]
-      # "Create images"
+          from: [0.58, 0.0385]
+          to: [0.45, 0.0283]
       - click:
-          on: [0.385, 0.512]
-      # "Images", top right
-      - underline:
-          box: [0.9, 0.04, 0.03, 0.018]
-      - path:
-          d: >-
-            M0.30 0.69
-            C0.38 0.73 0.46 0.65 0.54 0.69
-            S0.68 0.73 0.74 0.69
-  - image: dummy2.png
-    caption: This is the <b>second</b> screenshot.
+          on: [0.432, 0.0244]
+  - image: dog.jpg
+    caption: The <b>AI overview</b> answers it.
     steps:
-      # the search bar
-      - rectangle:
-          box: [0.165, 0.008, 0.435, 0.015]
-      # the AI overview
+      # the two facts
       - zoom:
-          box: [0.17, 0.045, 0.40, 0.11]
+          box: [0.044, 0.1247, 0.912, 0.0166]
       - highlight:
-          box: [0.314, 0.0615, 0.109, 0.0085]
+          box: [0.0815, 0.1317, 0.304, 0.0033]
       - highlight:
-          box: [0.178, 0.0695, 0.106, 0.0085]
+          box: [0.554, 0.1317, 0.307, 0.0033]
+      # nearby places
       - pan:
-          to: [0.3, 0.14]
+          to: [0.5, 0.2078]
+      # the "Nearby places" heading
+      - underline:
+          box: [0.044, 0.1895, 0.32, 0.0033]
+      - rectangle:
+          box: [0.044, 0.1967, 0.912, 0.0224]
       - wait:
           ms: 400
       # back out

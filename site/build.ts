@@ -1,5 +1,5 @@
 import { copyFile, mkdir, rm } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { loadGuide } from "../src/load.ts";
 
 /** Builds the web page into site/dist: the page, its styles, the real player bundled with the example's config, and the example guide. */
@@ -13,9 +13,10 @@ await mkdir(join(dist, "assets"), { recursive: true });
 // The example guide, validated against its own config, as JSON for the player; its images next to it.
 const guide = await loadGuide(join(example, "guide.yml"));
 await Bun.write(join(dist, "guide.json"), JSON.stringify(guide));
-for (const slide of guide.slides) {
-  if (!/^https:\/\//.test(slide.image)) await copyFile(join(example, slide.image), join(dist, "assets", basename(slide.image)));
-}
+// Every image in the example folder is served, and listed so the editor can tell what a guide may use.
+const images = [...new Bun.Glob("*.{png,jpg,jpeg,webp,gif,svg}").scanSync(example)].sort();
+for (const image of images) await copyFile(join(example, image), join(dist, "assets", image));
+await Bun.write(join(dist, "assets", "images.json"), JSON.stringify(images));
 
 // The player and the example's config (its transitions), as one script.
 const bundle = await Bun.build({ entrypoints: [join(root, "site/main.ts")], outdir: dist, target: "browser", minify: true, naming: "main.js" });
