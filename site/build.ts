@@ -25,7 +25,7 @@ if (!bundle.success) throw new Error(bundle.logs.join("\n"));
 // Each example guide becomes one demo block: an editor (the guide and the stylesheet, as tabs) beside the real player.
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const baseCss = (await Bun.file(join(root, "site/demo.css")).text()).trim();
-const size = (bytes: number) => (bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(bytes < 10240 ? 1 : 0)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
+const size = (bytes: number) => (bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(bytes < 10240 ? 1 : 0)}\u00a0KB` : `${(bytes / 1024 / 1024).toFixed(1)}\u00a0MB`);
 let n = 0;
 async function demo(file: string): Promise<string> {
   const id = `demo-${++n}`;
@@ -41,7 +41,7 @@ async function demo(file: string): Promise<string> {
   const imageBytes = (await Promise.all(local.map((i) => Bun.file(join(example, i)).size))).reduce((a, b) => a + b, 0);
   const fileBytes = Bun.file(join(example, file)).size;
   const kinds = [...new Set(local.map((i) => i.split(".").pop()!.toUpperCase()))].join(" and ");
-  const taking = `<p class="size"><strong>${size(imageBytes + fileBytes)}</strong> in all: ${local.length} screenshot${local.length === 1 ? "" : "s"} (${kinds}, ${size(imageBytes)}) and the ${file} file (${size(fileBytes)}).</p>`;
+  const taking = `<p class="size"><strong>${size(imageBytes + fileBytes)}</strong><span>in all: ${local.length} screenshot${local.length === 1 ? "" : "s"} (${kinds}, ${size(imageBytes)}) and the ${file} file (${size(fileBytes)}).</span></p>`;
   const field = (kind: string, name: string, text: string, hidden: boolean) =>
     `<textarea id="${id}-${kind}" data-kind="${kind}" aria-labelledby="${id}-tab-${kind}" aria-describedby="${id}-status" spellcheck="false" autocomplete="off" autocapitalize="off"${hidden ? " hidden" : ""}>${escape(text)}</textarea>`;
   return `<section class="hero" data-demo="${id}" aria-label="${escape(title)}">
