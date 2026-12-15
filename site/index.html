@@ -30,13 +30,17 @@
   </section>
 
   <section class="hero" aria-label="Live demo">
-    <figure class="source">
-      <figcaption>guide.yml</figcaption>
-      <pre><code><!--GUIDE_YAML--></code></pre>
-    </figure>
+    <div class="editor">
+      <div class="editor-bar">
+        <label for="yaml">guide.yml</label>
+        <button type="button" id="reset">Reset</button>
+      </div>
+      <textarea id="yaml" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="status"><!--GUIDE_YAML--></textarea>
+      <p id="status" role="status">Edit the file and the slideshow follows.</p>
+    </div>
     <div class="stage">
       <div id="demo" aria-label="The guide, playing"></div>
-      <p class="caption">This slideshow is playing the guide.yml shown here. Use the arrows, or the left and right keys.</p>
+      <p class="caption">The slideshow plays the guide.yml you see, and updates as you type. Images: <code>dummy.png</code>, <code>dummy2.png</code>, or any <code>https://</code> URL.</p>
     </div>
   </section>
 
