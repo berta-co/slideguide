@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/berta-co/slideguide/main/schema.json
+# yaml-language-server: $schema=../schema.json
 title: Dummy guide
 slides:
   - image: dummy.png

@@ -17,7 +17,7 @@ Editor autocomplete and validation: start the file with
 # yaml-language-server: $schema=https://raw.githubusercontent.com/berta-co/slideguide/main/schema.json
 ```
 
-(for `.json` files, add `"$schema": "<the same URL>"`). The schema is generated from the zod schema with `bun run schema`.
+(for `.json` files, add `"$schema": "<the same URL>"`). A local copy works too: use a path relative to the guide, such as `$schema=../schema.json`. The schema is generated from the zod schema with `bun run schema`.
 
 Live preview, reloads when the file or an image changes:
 
