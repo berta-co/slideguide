@@ -69,7 +69,7 @@ slides:
 | `arrow` | `from`, `to` | draws an arrow, the head at `to` |
 | `path` | `d` | any SVG path (one stroke), with x and y as fractions of the image |
 | `type` | `box`, `text` | types the text into the box, a character at a time |
-| `click` | `on: [x, y]` | a ripple where a click happens |
+| `click` | `on: [x, y]` | a pulse where a click happens: a dot and two spreading rings |
 | `wait` | `ms` | pauses before the next step |
 
 Like transitions, steps are extensions: `@berta.co/slideguide/steps` has these, `defaultConfig` registers them, and your own go in the config's
@@ -79,7 +79,7 @@ with `delay: ctx.at`. `ctx.state` is shared by the steps of a slide, in order. `
 
 **Looks come from your CSS.** The marks take the text color of the slideshow by default; your CSS decides the rest, e.g.
 `.sg-ellipse { stroke: red; stroke-width: 6px }` (widths are in image pixels), `.sg-highlight { fill: #ffe14d }`, `.sg-type { font-family: ... }`.
-The classes are `.sg-ellipse .sg-rectangle .sg-highlight .sg-underline .sg-arrow-shaft .sg-arrow-head .sg-path .sg-type .sg-click`.
+The classes are `.sg-ellipse .sg-rectangle .sg-highlight .sg-underline .sg-arrow-shaft .sg-arrow-head .sg-path .sg-type .sg-click .sg-click-dot`.
 The player's own rules have no specificity, so yours win whatever the order of the stylesheets.
 
 **When a slide is done** (its transition and all its steps have finished), the player sets `data-attention` on the next button, removes it

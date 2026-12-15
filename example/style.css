@@ -87,7 +87,7 @@ h1 {
 /* Marks. The lines take .sg-layer's color; these set what the steps' own classes look like. */
 .sg-highlight { fill: #ffe14d; fill-opacity: .45; }
 .sg-type { font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 500; }
-.sg-click { stroke-width: 7px; }
+.sg-click { stroke-width: 9px; }
 
 /* When a slide is done, the player sets data-attention on the next button: here it pulses. */
 .sg-next[data-attention] { border-color: #1ebe5a; animation: pulse 1.6s ease-out infinite; }

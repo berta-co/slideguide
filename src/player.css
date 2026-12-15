@@ -1,7 +1,7 @@
 /* Layout only: the slideshow fills the element it is mounted in and clips its images to it.
    Colors, borders, spacing, fonts and the look of the controls belong to the page. Hooks:
    .sg (--sg-duration, data-transition) .sg-viewport .sg-slide .sg-current .sg-leaving .sg-before .sg-after .sg-shot .sg-stage .sg-layer
-   (marks, by step:) .sg-ellipse .sg-rectangle .sg-highlight .sg-underline .sg-arrow-shaft .sg-arrow-head .sg-path .sg-type .sg-click
+   (marks, by step:) .sg-ellipse .sg-rectangle .sg-highlight .sg-underline .sg-arrow-shaft .sg-arrow-head .sg-path .sg-type .sg-click .sg-click-dot
    .sg-caption .sg-n .sg-arrow .sg-prev .sg-next[data-attention] .sg-replay .sg-dots .sg-dot[aria-current] */
 .sg, .sg * { box-sizing: border-box; }
 .sg { position: relative; width: 100%; height: 100%; }
