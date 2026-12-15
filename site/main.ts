@@ -7,7 +7,24 @@ import { validateGuide } from "../src/validate.ts";
 const demo = document.getElementById("demo")!;
 const editor = document.getElementById("yaml") as HTMLTextAreaElement;
 const status = document.getElementById("status")!;
-const initial = editor.value;
+const examples: { file: string; title: string; yaml: string }[] = JSON.parse(document.getElementById("example-data")!.textContent!);
+let current = 0;
+const picker = document.getElementById("examples")!;
+for (const [i, ex] of examples.entries()) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = ex.title;
+  b.setAttribute("aria-pressed", String(i === 0));
+  b.addEventListener("click", () => choose(i));
+  picker.append(b);
+}
+function choose(i: number) {
+  current = i;
+  [...picker.children].forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+  document.getElementById("filename")!.textContent = examples[i]!.file;
+  editor.value = examples[i]!.yaml;
+  update(true);
+}
 
 // Only the example folder's images are served here; a remote image works as it does anywhere.
 const AVAILABLE: string[] = await (await fetch("assets/images.json")).json();
@@ -22,14 +39,14 @@ function setStatus(message: string, error = false) {
   else status.removeAttribute("data-error");
 }
 
-function update() {
+function update(restart = false) {
   const text = editor.value;
-  if (text === playing) return;
+  if (text === playing && !restart) return;
   try {
     const guide = validateGuide(parse(text), config);
     const missing = guide.slides.map((s) => s.image).filter((i) => !/^https:\/\//.test(i) && !AVAILABLE.includes(i));
     if (missing.length) throw new Error(`slides.${guide.slides.findIndex((s) => s.image === missing[0])}.image: "${missing[0]}" is not here. Use ${AVAILABLE.join(", ")}, or an https:// URL`);
-    const at = Math.min(player?.index ?? 0, guide.slides.length - 1);
+    const at = restart ? 0 : Math.min(player?.index ?? 0, guide.slides.length - 1);
     player?.destroy();
     player = mount(demo, guide, { base: "assets/", config, start: at });
     playing = text;
@@ -43,7 +60,7 @@ function update() {
 let timer: ReturnType<typeof setTimeout>;
 editor.addEventListener("input", () => {
   clearTimeout(timer);
-  timer = setTimeout(update, 450);
+  timer = setTimeout(() => update(), 450);
 });
 editor.addEventListener("keydown", (e) => {
   // Tab inserts two spaces instead of leaving the field, except with Escape pressed first (so keyboard users are not trapped).
@@ -55,8 +72,8 @@ editor.addEventListener("keydown", (e) => {
   } else if (e.key !== "Tab" && e.key !== "Shift") delete editor.dataset.free;
 });
 document.getElementById("reset")!.addEventListener("click", () => {
-  editor.value = initial;
-  update();
+  editor.value = examples[current]!.yaml;
+  update(true);
 });
 update();
 

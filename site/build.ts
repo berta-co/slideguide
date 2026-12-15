@@ -22,17 +22,19 @@ await Bun.write(join(dist, "assets", "images.json"), JSON.stringify(images));
 const bundle = await Bun.build({ entrypoints: [join(root, "site/main.ts")], outdir: dist, target: "browser", minify: true, naming: "main.js" });
 if (!bundle.success) throw new Error(bundle.logs.join("\n"));
 
-// The example's source is the editor's starting text. The schema comment is for editors, not for the page.
-const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const yaml = escape(
-  (await Bun.file(join(example, "guide.yml")).text())
-    .split("\n")
-    .filter((line) => !line.startsWith("# yaml-language-server"))
-    .join("\n")
-    .trim(),
+// Every example guide is offered in the editor (guide.yml first). The schema comment is for editors, not for the page.
+const files = [...new Bun.Glob("*.yml").scanSync(example)].sort((a, b) => (a === "guide.yml" ? -1 : b === "guide.yml" ? 1 : a.localeCompare(b)));
+const examples = await Promise.all(
+  files.map(async (file) => {
+    const text = (await Bun.file(join(example, file)).text()).split("\n").filter((l) => !l.startsWith("# yaml-language-server")).join("\n").trim();
+    return { file, title: (await loadGuide(join(example, file))).title ?? file, yaml: text };
+  }),
 );
+const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const yaml = escape(examples[0]!.yaml);
+const data = JSON.stringify(examples).replace(/</g, "\\u003c");
 
-const html = (await Bun.file(join(root, "site/index.html")).text()).replace("<!--GUIDE_YAML-->", yaml);
+const html = (await Bun.file(join(root, "site/index.html")).text()).replace("<!--GUIDE_YAML-->", yaml).replace("<!--EXAMPLES-->", data);
 await Bun.write(join(dist, "index.html"), html);
 await copyFile(join(root, "site/site.css"), join(dist, "site.css"));
 await Bun.write(join(dist, ".nojekyll"), "");

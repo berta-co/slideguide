@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=schema.json
+title: A night at the museum
+transition: slide
+slides:
+  - image: mona-lisa.jpg
+    caption: She smiles. <b>Or does she?</b>
+    steps:
+      # her face
+      - ellipse:
+          box: [0.34, 0.18, 0.26, 0.22]
+      # the smile
+      - zoom:
+          box: [0.33, 0.26, 0.25, 0.15]
+      # a little help
+      - path:
+          d: >-
+            M0.380 0.312
+            C0.378 0.326 0.390 0.330 0.404 0.326
+            C0.425 0.320 0.445 0.318 0.460 0.325
+            C0.475 0.318 0.495 0.320 0.516 0.326
+            C0.530 0.330 0.542 0.326 0.540 0.312
+            C0.542 0.326 0.530 0.335 0.516 0.332
+            C0.495 0.327 0.475 0.325 0.460 0.332
+            C0.445 0.325 0.425 0.327 0.404 0.332
+            C0.390 0.335 0.376 0.326 0.380 0.312
+      - wait:
+          ms: 500
+      - zoom: {}
+      - type:
+          box: [0.30, 0.045, 0.40, 0.045]
+          text: Much better.
+  - image: pearl.jpg
+    caption: Her pearl may be <b>polished tin</b>.
+    steps:
+      # why is she looking at us?
+      - ellipse:
+          box: [0.30, 0.36, 0.22, 0.08]
+      - type:
+          box: [0.02, 0.17, 0.28, 0.045]
+          text: Please stop staring.
+      # the pearl
+      - zoom:
+          box: [0.50, 0.48, 0.25, 0.13]
+      - ellipse:
+          box: [0.60, 0.525, 0.06, 0.055]
+      - arrow:
+          from: [0.73, 0.60]
+          to: [0.665, 0.565]
+      - wait:
+          ms: 400
+      - zoom: {}
+  - image: scream.jpg
+    caption: Monday morning, <b>9:01</b>.
+    steps:
+      - type:
+          box: [0.08, 0.14, 0.80, 0.065]
+          text: 4,382 unread emails
+      # the cause
+      - arrow:
+          from: [0.50, 0.22]
+          to: [0.50, 0.47]
+      # the reaction
+      - zoom:
+          box: [0.30, 0.42, 0.40, 0.30]
+      - ellipse:
+          box: [0.455, 0.515, 0.095, 0.095]
+      - click:
+          on: [0.52, 0.60]
+      - wait:
+          ms: 400
+      - zoom: {}

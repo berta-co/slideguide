@@ -32,9 +32,10 @@
   <section class="hero" aria-label="Live demo">
     <div class="editor">
       <div class="editor-bar">
-        <label for="yaml">guide.yml</label>
+        <div id="examples" role="group" aria-label="Examples"></div>
         <button type="button" id="reset">Reset</button>
       </div>
+      <p class="file"><label for="yaml" id="filename">guide.yml</label></p>
       <textarea id="yaml" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="status"><!--GUIDE_YAML--></textarea>
       <p id="status" role="status">Edit the file and the slideshow follows.</p>
     </div>
@@ -114,6 +115,7 @@ bun add -d @berta.co/slideguide            # in a project: bunx slideguide dev g
   <p><a href="https://github.com/berta-co/slideguide">Source and issues</a>, <a href="https://www.npmjs.com/package/@berta.co/slideguide">npm package</a></p>
 </footer>
 
+<script type="application/json" id="example-data"><!--EXAMPLES--></script>
 <script type="module" src="main.js"></script>
 </body>
 </html>
