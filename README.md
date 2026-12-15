@@ -51,7 +51,7 @@ export default defineConfig({
 });
 ```
 
-Then `transition: drop` (or the object form) is valid in the guide. `animate` returns the Web Animations it started; the outgoing slide stays visible (`.sg-leaving`) until they finish, and they are cancelled if the reader moves on early. `bun src/cli.ts schema guide.yml` writes a `schema.json` next to the guide that includes your transitions, for editor autocomplete.
+Then `transition: drop` (or the object form) is valid in the guide. `animate` returns the Web Animations it started; the outgoing slide stays visible (`.sg-leaving`) until they finish, and they are cancelled if the reader moves on early. `slideguide dev` keeps a `schema.json` next to the guide in step with your transitions (it writes it at start and whenever the config changes), so point the guide at it for editor autocomplete: `# yaml-language-server: $schema=schema.json`. `slideguide schema guide.yml` writes it once without the preview.
 
 ## License
 

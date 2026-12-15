@@ -67,3 +67,16 @@ test("the example guide is valid with the example config", async () => {
   const guide = await loadGuide(new URL("../example/guide.yml", import.meta.url).pathname);
   expect(guide.transition).toBe("flip");
 });
+
+test("writeGuideSchema writes schema.json with the config's transitions, and leaves an identical file alone", async () => {
+  const { writeGuideSchema } = await import("./json-schema.ts");
+  const dir = await mkdtemp(join(tmpdir(), "sg-"));
+  await writeFile(join(dir, "slideguide.config.js"), "export default { transitions: [{ name: 'spin' }] };");
+  const first = await writeGuideSchema(dir);
+  expect(first.changed).toBe(true);
+  expect(JSON.stringify(await Bun.file(first.path).json())).toContain('"spin"');
+  expect((await writeGuideSchema(dir)).changed).toBe(false);
+  await writeFile(join(dir, "slideguide.config.js"), "export default { transitions: [{ name: 'spin' }, { name: 'wipe' }] };");
+  expect((await writeGuideSchema(dir)).changed).toBe(true);
+  expect(JSON.stringify(await Bun.file(first.path).json())).toContain('"wipe"');
+});

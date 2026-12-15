@@ -1,6 +1,7 @@
 import { watch } from "node:fs";
 import { dirname, resolve, sep } from "node:path";
 import { loadGuide } from "./load.ts";
+import { writeGuideSchema } from "./json-schema.ts";
 import { findConfig } from "./load-config.ts";
 
 const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>slideguide</title>
@@ -60,7 +61,21 @@ export function dev(file: string, port = 3000) {
     clearTimeout(timer);
     timer = setTimeout(() => clients.forEach((c) => c.enqueue(enc.encode("data: reload\n\n"))), 50);
   };
-  watch(root, { recursive: true }, reload); // the guide, its images and its style.css
+  // With a config, keep schema.json (the editor's schema) in step with its transitions: at start and when the config changes.
+  const syncSchema = async () => {
+    if (!(await findConfig(root))) return;
+    try {
+      const { path, changed } = await writeGuideSchema(root);
+      if (changed) console.log(`Updated ${path}`);
+    } catch (e) {
+      console.error(`schema.json not updated: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  };
+  void syncSchema();
+  watch(root, { recursive: true }, (_, name) => {
+    if (/^slideguide\.config\./.test(name ?? "")) void syncSchema();
+    reload();
+  }); // the guide, its images, its style.css and its config
   watch(srcDir, (_, name) => /^(player|config)\./.test(name ?? "") && reload()); // the player itself, while working on slideguide
 
   const server = Bun.serve({
