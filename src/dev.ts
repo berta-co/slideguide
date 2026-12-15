@@ -3,15 +3,15 @@ import { dirname, resolve, sep } from "node:path";
 import { loadGuide } from "./load.ts";
 
 const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>slideguide</title>
-<style>body{margin:0;padding:2rem 1rem;background:#efeae2;font:16px system-ui}
-#app{max-width:960px;margin:0 auto}h1{max-width:960px;margin:0 auto 1rem;font-size:1.4rem}
-.err{white-space:pre-wrap;color:#b00020;background:#fee;padding:1rem;border-radius:8px}</style>
-<h1 id="t"></h1><div id="app"></div>
+<link id="user-css" rel="stylesheet" href="/style.css">
+<style>:where(#guide){width:min(960px,100%);height:70vh}</style>
+<h1 id="t"></h1><div id="guide"></div>
 <script type="module">
 import { mount } from "/player.js";
-const app = document.getElementById("app");
+const app = document.getElementById("guide");
 let ctl;
 async function render() {
+  document.getElementById("user-css").href = "/style.css?t=" + Date.now();
   const d = await (await fetch("/guide.json")).json();
   if (d.error) { ctl = undefined; const e = document.createElement("div"); e.className = "err"; e.textContent = d.error; app.replaceChildren(e); return; }
   document.getElementById("t").textContent = d.guide.title ?? "";
@@ -51,6 +51,11 @@ export function dev(file: string, port = 3000) {
     async fetch(req) {
       const url = new URL(req.url);
       if (url.pathname === "/") return new Response(page, { headers: { "content-type": "text/html; charset=utf-8" } });
+      // The author's styles: style.css next to the guide, if there is one. The player brings none of its own look.
+      if (url.pathname === "/style.css") {
+        const css = Bun.file(resolve(root, "style.css"));
+        return new Response((await css.exists()) ? css : "", { headers: { "content-type": "text/css; charset=utf-8", "cache-control": "no-store" } });
+      }
       if (url.pathname === "/player.js") return new Response(await player(), { headers: { "content-type": "text/javascript; charset=utf-8" } });
       if (url.pathname === "/guide.json") {
         try {

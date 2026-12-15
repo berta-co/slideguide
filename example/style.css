@@ -1,0 +1,84 @@
+body {
+   margin: 0;
+   padding: 2rem 1rem;
+   background: #efeae2;
+   font: 16px/1.5 system-ui;
+}
+
+h1 {
+   max-width: 960px;
+   margin: 0 auto 1rem;
+   font-size: 1.4rem;
+}
+
+#guide {
+   width: 960px;
+   max-width: 100%;
+   height: min(70vh, 640px);
+   margin: 0 auto;
+}
+
+.sg-viewport {
+   background: #fff;
+   border: 1px solid #0001;
+   border-radius: 12px;
+}
+
+.sg-shot {
+   background: #f9f9f9;
+}
+
+.sg-caption {
+   padding: 1rem 2rem 2.5rem;
+   min-height: 5.5rem;
+}
+
+.sg-n {
+   display: inline-grid;
+   place-items: center;
+   width: 1.6em;
+   height: 1.6em;
+   margin-inline-end: .5em;
+   border-radius: 50%;
+   background: #d9fdd3;
+   font-weight: 600;
+   font-size: .875em;
+}
+
+.sg-arrow {
+   width: 2.5rem;
+   height: 2.5rem;
+   margin: 0 .5rem;
+   padding: 0;
+   display: grid;
+   place-items: center;
+   border-radius: 50%;
+   background: #fffe;
+   border: 1px solid #0001;
+   box-shadow: 0 1px 6px #0002;
+   cursor: pointer;
+}
+
+.sg-arrow:disabled {
+   opacity: .35;
+   cursor: default;
+}
+
+.sg-dots {
+   gap: .4rem;
+   padding-bottom: .9rem;
+}
+
+.sg-dot {
+   width: .55rem;
+   height: .55rem;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: #0002;
+   cursor: pointer;
+}
+
+.sg-dot[aria-current] {
+   background: #111;
+}
