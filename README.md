@@ -127,3 +127,7 @@ for editor autocomplete: `# yaml-language-server: $schema=schema.json`. `slidegu
 ## License
 
 MIT
+
+## Web page
+
+`bun run site` builds the project page (`site/`) into `site/dist`: the real player running `example/guide.yml`, next to the file. The `Pages` workflow deploys it to GitHub Pages on every push to `main`.

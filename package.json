@@ -49,7 +49,8 @@
     "dev": "bun --watch src/cli.ts dev example/guide.yml",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
-    "schema": "bun src/json-schema.ts"
+    "schema": "bun src/json-schema.ts",
+    "site": "bun site/build.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

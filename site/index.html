@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>slideguide: turn screenshots into an animated, annotated guide</title>
+<meta name="description" content="Write a short YAML file and slideguide animates your screenshots: zoom into a spot, circle it, point an arrow, type into a field.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='13' ry='9' fill='none' stroke='%23e5322d' stroke-width='3' transform='rotate(-8 16 16)'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="wordmark" href="./">slideguide</a>
+  <nav aria-label="Links">
+    <a href="https://www.npmjs.com/package/@berta.co/slideguide">npm</a>
+    <a href="https://github.com/berta-co/slideguide">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>Turn screenshots into an animated, annotated guide.</h1>
+    <p class="lede">Write a short YAML file. slideguide zooms into the right spot, circles it, points an arrow and types into the field, one step after another. It never takes the screenshots: bring your own, from a browser, a script or a coding agent.</p>
+    <div class="install">
+      <code id="install-cmd">bunx @berta.co/slideguide dev guide.yml</code>
+      <button type="button" data-copy="#install-cmd">Copy</button>
+    </div>
+    <p class="note">Needs <a href="https://bun.sh">Bun</a> 1.2.21 or later. MIT licensed.</p>
+  </section>
+
+  <section class="hero" aria-label="Live demo">
+    <figure class="source">
+      <figcaption>guide.yml</figcaption>
+      <pre><code><!--GUIDE_YAML--></code></pre>
+    </figure>
+    <div class="stage">
+      <div id="demo" aria-label="The guide, playing"></div>
+      <p class="caption">This slideshow is playing the guide.yml shown here. Use the arrows, or the left and right keys.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Steps</h2>
+    <p>A slide's steps run in the order you list them, each one starting when the previous one ends. Positions are fractions of the image, so <code>[0.5, 0.5]</code> is the middle however large the screenshot is shown.</p>
+    <table>
+      <thead><tr><th scope="col">Step</th><th scope="col">Parameters</th><th scope="col">What it does</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>zoom</code></th><td><code>box</code> (optional)</td><td>Zooms in on a box; without one, zooms back out. Marks drawn before it move with the image.</td></tr>
+        <tr><th scope="row"><code>pan</code></th><td><code>to: [x, y]</code></td><td>Moves the view to a point, keeping the zoom.</td></tr>
+        <tr><th scope="row"><code>ellipse</code></th><td><code>box</code></td><td>Draws an ellipse around the box.</td></tr>
+        <tr><th scope="row"><code>rectangle</code></th><td><code>box</code></td><td>Draws the outline of the box.</td></tr>
+        <tr><th scope="row"><code>highlight</code></th><td><code>box</code></td><td>Marks the box like a highlighter, sweeping left to right.</td></tr>
+        <tr><th scope="row"><code>underline</code></th><td><code>box</code></td><td>Draws a line under the box.</td></tr>
+        <tr><th scope="row"><code>arrow</code></th><td><code>from</code>, <code>to</code></td><td>Draws an arrow with its head at <code>to</code>.</td></tr>
+        <tr><th scope="row"><code>path</code></th><td><code>d</code></td><td>Draws any SVG path, in fractions of the image.</td></tr>
+        <tr><th scope="row"><code>type</code></th><td><code>box</code>, <code>text</code></td><td>Types the text into the box, a character at a time.</td></tr>
+        <tr><th scope="row"><code>click</code></th><td><code>on: [x, y]</code></td><td>A ripple where a click happens.</td></tr>
+        <tr><th scope="row"><code>wait</code></th><td><code>ms</code></td><td>Pauses before the next step.</td></tr>
+      </tbody>
+    </table>
+    <p>A box is <code>[x, y, width, height]</code>. Every parameter is checked when the guide loads, and the error names the field: <code>slides.0.steps.2.arrow.to.0</code>.</p>
+  </section>
+
+  <section>
+    <h2>Transitions</h2>
+    <p>Between slides the guide can <code>fade</code>, <code>slide</code>, <code>flip</code> or switch at once with <code>none</code>. Set it once for the whole guide:</p>
+<pre><code>transition: flip</code></pre>
+    <p>The demo above uses <code>flip</code>. When a slide has finished playing, the next button gets a <code>data-attention</code> attribute, so you can make it pulse, as it does here.</p>
+  </section>
+
+  <section>
+    <h2>Style it yourself</h2>
+    <p>slideguide only lays things out. Colors, fonts, borders and the look of the marks come from your own CSS, and your rules win without any <code>!important</code>.</p>
+<pre><code>.sg-layer     { color: #e5322d; }              /* the marks */
+.sg-highlight { fill: #ffe14d; fill-opacity: .45; }
+.sg-type      { font-family: system-ui; }
+.sg-next[data-attention] { animation: pulse 1.6s infinite; }</code></pre>
+  </section>
+
+  <section>
+    <h2>Add your own steps and transitions</h2>
+    <p>Nothing is built into the player. Fade, slide and every step above are ordinary definitions that a <code>slideguide.config.ts</code> next to your guide can extend. Your additions are checked in the guide, and offered by your editor, like the built-in ones.</p>
+<pre><code>import { z } from "zod";
+import { defineConfig, defineStep } from "@berta.co/slideguide/config";
+import { defaultConfig } from "@berta.co/slideguide/defaults";
+
+const spotlight = defineStep({
+  name: "spotlight",
+  params: z.object({ box: z.tuple([z.number(), z.number(), z.number(), z.number()]) }),
+  render({ layer, params, at, duration, width, height }) {
+    /* add elements to `layer`, return the animations you start */
+  },
+});
+
+export default defineConfig(defaultConfig, { steps: [spotlight] });</code></pre>
+  </section>
+
+  <section>
+    <h2>Install</h2>
+<pre><code>bunx @berta.co/slideguide dev guide.yml    # nothing to install
+bun add -g @berta.co/slideguide            # then: slideguide dev guide.yml
+bun add -d @berta.co/slideguide            # in a project: bunx slideguide dev guide.yml</code></pre>
+    <p><code>dev</code> opens a live preview that reloads when the guide, an image or your CSS changes. Start your guide file with <code># yaml-language-server: $schema=schema.json</code> to get completion and checking in your editor. The <a href="https://github.com/berta-co/slideguide#readme">README</a> has the full format.</p>
+  </section>
+</main>
+
+<footer>
+  <p>slideguide is open source under the MIT license.</p>
+  <p><a href="https://github.com/berta-co/slideguide">Source and issues</a>, <a href="https://www.npmjs.com/package/@berta.co/slideguide">npm package</a></p>
+</footer>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

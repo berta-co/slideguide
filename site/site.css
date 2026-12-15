@@ -1,0 +1,124 @@
+/* Ground: a cool paper grey. Ink: deep blue-black. The only loud color is the marker red the demo draws with, plus its highlighter yellow. */
+:root {
+  --ground: #e9edf2;
+  --paper: #fff;
+  --ink: #17202e;
+  --muted: #566176;
+  --line: #17202e1f;
+  --marker: #d92b26;
+  --highlighter: #ffe14d;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1.0625rem/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration-color: var(--marker); text-decoration-thickness: .12em; text-underline-offset: .18em; }
+a:hover { color: var(--marker); }
+:focus-visible { outline: 3px solid var(--marker); outline-offset: 3px; border-radius: 2px; }
+
+.top, main, footer { width: min(1200px, 100% - 3rem); margin-inline: auto; }
+.top { display: flex; justify-content: space-between; align-items: baseline; padding: 1.5rem 0; }
+.wordmark { font: 700 1.25rem var(--serif); text-decoration: none; letter-spacing: -.01em; }
+.top nav { display: flex; gap: 1.5rem; }
+.top nav a { text-decoration: none; }
+.top nav a:hover { text-decoration: underline; }
+
+/* The headline is underlined with the same wavy marker stroke the guide draws. */
+.intro { padding: clamp(2rem, 6vw, 4.5rem) 0 2.5rem; max-width: 46rem; }
+h1 {
+  margin: 0 0 1.25rem;
+  font: 700 clamp(2.25rem, 5.4vw, 3.9rem)/1.05 var(--serif);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.lede { margin: 0 0 1.75rem; font-size: 1.1875rem; max-width: 40rem; color: #2b3548; }
+
+.install { display: flex; max-width: 33rem; background: var(--ink); color: #fff; border-radius: 6px; overflow: hidden; }
+.install code { flex: 1; padding: .85rem 1rem; font: .95rem var(--mono); overflow-x: auto; white-space: nowrap; }
+.install button {
+  border: 0; border-left: 1px solid #fff3; padding: 0 1.1rem; min-width: 6.5rem;
+  background: transparent; color: #fff; font: 600 .9rem var(--sans); cursor: pointer;
+}
+.install button:hover { background: #fff1; }
+.note { margin: .75rem 0 0; color: var(--muted); font-size: .95rem; }
+
+/* Hero: the guide file and the slideshow it produces, side by side. */
+.hero { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; margin-bottom: 4.5rem; }
+.source { margin: 0; background: var(--ink); color: #dfe6f2; border-radius: 10px; overflow: hidden; }
+.source figcaption { padding: .7rem 1.1rem; border-bottom: 1px solid #fff2; font: .85rem var(--mono); color: #9fb0cb; }
+.source pre { margin: 0; padding: 1rem 1.1rem 1.25rem; overflow-x: auto; font: .76rem/1.65 var(--mono); }
+.source .step { color: var(--highlighter); font-weight: 600; }
+.source .comment { color: #8294b3; }
+
+#demo { width: 100%; height: min(72vh, 660px); min-height: 420px; }
+.caption { margin: .75rem 0 0; color: var(--muted); font-size: .9rem; }
+
+/* The demo's own look, written as a guide author would, in CSS. */
+#demo .sg-viewport { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+#demo .sg-shot { background: #f6f7f9; }
+#demo .sg-caption { padding: 1rem 2rem 2.5rem; min-height: 5.5rem; }
+#demo .sg-n {
+  display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; margin-inline-end: .5em;
+  border-radius: 50%; background: var(--highlighter); font-weight: 700; font-size: .875em;
+}
+#demo .sg-arrow {
+  width: 2.5rem; height: 2.5rem; margin: 0 .5rem; padding: 0; display: grid; place-items: center;
+  border-radius: 50%; background: #fffe; border: 1px solid var(--line); box-shadow: 0 1px 6px #0002; cursor: pointer;
+}
+#demo .sg-arrow:disabled { opacity: .35; cursor: default; }
+#demo .sg-dots { gap: .4rem; padding-bottom: .9rem; }
+#demo .sg-dot { width: .55rem; height: .55rem; padding: 0; border: 0; border-radius: 50%; background: #0002; cursor: pointer; }
+#demo .sg-dot[aria-current] { background: var(--ink); }
+#demo .sg-layer { color: var(--marker); }
+#demo .sg-highlight { fill: var(--highlighter); fill-opacity: .5; }
+#demo .sg-type { font-family: var(--sans); font-weight: 500; }
+#demo .sg-click { stroke-width: 7px; }
+#demo .sg-next[data-attention] { border-color: var(--marker); animation: pulse 1.6s ease-out infinite; }
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 #d92b2699; }
+  70%, 100% { box-shadow: 0 0 0 .9rem #d92b2600; }
+}
+@media (prefers-reduced-motion: reduce) { #demo .sg-next[data-attention] { animation: none; } }
+
+/* Reading sections: one narrow column, aligned with the page's left edge. */
+section:not(.intro):not(.hero) { max-width: 46rem; margin: 0 0 4rem; }
+h2 { margin: 0 0 .75rem; font: 700 1.75rem/1.2 var(--serif); letter-spacing: -.015em; }
+section p { margin: 0 0 1rem; }
+:not(pre) > code { padding: .1em .35em; border-radius: 4px; background: #17202e12; font: .88em var(--mono); }
+section pre {
+  margin: 1rem 0 1.25rem; padding: 1rem 1.15rem; overflow-x: auto; border-radius: 8px;
+  background: var(--ink); color: #dfe6f2; font: .85rem/1.65 var(--mono);
+}
+
+table { width: 100%; margin: 1.25rem 0; border-collapse: collapse; font-size: .97rem; }
+th, td { padding: .6rem .75rem .6rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+thead th { font-weight: 600; color: var(--muted); font-size: .9rem; }
+tbody th { font-weight: 400; white-space: nowrap; }
+td:nth-child(2) { white-space: nowrap; }
+
+footer { padding: 2rem 0 3rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .95rem; }
+footer p { margin: 0 0 .25rem; }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .source { order: 2; }
+  #demo { height: 60vh; }
+}
+@media (max-width: 600px) {
+  body { font-size: 1rem; }
+  table, thead, tbody, tr, th, td { display: block; }
+  thead { position: absolute; left: -9999px; }
+  tr { padding: .6rem 0; border-bottom: 1px solid var(--line); }
+  th, td { padding: 0; border: 0; }
+  td:nth-child(2) { white-space: normal; color: var(--muted); }
+  #demo .sg-caption { padding: .75rem 1rem 2rem; }
+}
