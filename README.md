@@ -130,4 +130,4 @@ MIT
 
 ## Web page
 
-`bun run site` builds the project page (`site/`) into `site/dist`: the real player running the example guides in `example/` (`guide.yml`, `paintings.yml`: every `.yml` there gets a button), next to an editor with the file. The `Pages` workflow deploys it to GitHub Pages on every push to `main`.
+`bun run site` builds the project page (`site/`) into `site/dist`: the real player running the example guides in `example/` (`guide.yml` at the top, `paintings.yml` further down), each beside an editor with two tabs: the guide and a stylesheet (`site/demo.css`, plus `site/demo-<name>.css` for a guide that needs more). Editing either updates that demo only. The `Pages` workflow deploys it to GitHub Pages on every push to `main`.

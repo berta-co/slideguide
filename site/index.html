@@ -29,21 +29,7 @@
     <p class="note">Needs <a href="https://bun.sh">Bun</a> 1.2.21 or later. MIT licensed.</p>
   </section>
 
-  <section class="hero" aria-label="Live demo">
-    <div class="editor">
-      <div class="editor-bar">
-        <div id="examples" role="group" aria-label="Examples"></div>
-        <button type="button" id="reset">Reset</button>
-      </div>
-      <p class="file"><label for="yaml" id="filename">guide.yml</label></p>
-      <textarea id="yaml" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="status"><!--GUIDE_YAML--></textarea>
-      <p id="status" role="status">Edit the file and the slideshow follows.</p>
-    </div>
-    <div class="stage">
-      <div id="demo" aria-label="The guide, playing"></div>
-      <p class="caption">The slideshow plays the guide.yml you see, and updates as you type. Images: <code class="images">dog.jpg</code>, or any <code>https://</code> URL.</p>
-    </div>
-  </section>
+  <!--DEMO:guide.yml-->
 
   <section>
     <h2>Steps</h2>
@@ -76,7 +62,7 @@
 
   <section>
     <h2>Style it yourself</h2>
-    <p>slideguide only lays things out. Colors, fonts, borders and the look of the marks come from your own CSS, and your rules win without any <code>!important</code>.</p>
+    <p>slideguide only lays things out. Colors, fonts, borders and the look of the marks come from your own CSS, and your rules win without any <code>!important</code>. In the demos on this page, open the <code>style.css</code> tab and change it.</p>
 <pre><code>.sg-layer     { color: #e5322d; }              /* the marks */
 .sg-highlight { fill: #ffe14d; fill-opacity: .45; }
 .sg-type      { font-family: system-ui; }
@@ -102,6 +88,12 @@ export default defineConfig(defaultConfig, { steps: [spotlight] });</code></pre>
   </section>
 
   <section>
+    <h2>A funnier example</h2>
+    <p>The same format with different pictures. Edit the guide or its stylesheet to change what happens, or point an image at any <code>https://</code> URL.</p>
+  </section>
+  <!--DEMO:paintings.yml-->
+
+  <section>
     <h2>Install</h2>
 <pre><code>bunx @berta.co/slideguide dev guide.yml    # nothing to install
 bun add -g @berta.co/slideguide            # then: slideguide dev guide.yml
@@ -115,7 +107,6 @@ bun add -d @berta.co/slideguide            # in a project: bunx slideguide dev g
   <p><a href="https://github.com/berta-co/slideguide">Source and issues</a>, <a href="https://www.npmjs.com/package/@berta.co/slideguide">npm package</a></p>
 </footer>
 
-<script type="application/json" id="example-data"><!--EXAMPLES--></script>
 <script type="module" src="main.js"></script>
 </body>
 </html>

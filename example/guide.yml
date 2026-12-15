@@ -1,7 +1,22 @@
 # yaml-language-server: $schema=schema.json
-title: Looking up a dog
+title: Searching Google
 transition: flip
 slides:
+  - image: google-home.jpg
+    caption: Start on the <b>Google</b> homepage.
+    steps:
+      # the search box
+      - ellipse:
+          box: [0.283, 0.183, 0.50, 0.022]
+      - type:
+          box: [0.222, 0.184, 0.46, 0.020]
+          text: dog
+      # towards "Images"
+      - arrow:
+          from: [0.72, 0.085]
+          to: [0.853, 0.034]
+      - click:
+          on: [0.853, 0.0225]
   - image: dog.jpg
     caption: Search <b>dog</b>, open <b>Images</b>.
     steps:

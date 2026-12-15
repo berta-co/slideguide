@@ -1,0 +1,4 @@
+
+/* On a painting, typed text is white with a dark halo, so it reads on any color. */
+.sg-type, .sg-type * { fill: #fff; }
+.sg-type { filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 5px #000b); }

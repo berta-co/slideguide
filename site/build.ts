@@ -22,19 +22,42 @@ await Bun.write(join(dist, "assets", "images.json"), JSON.stringify(images));
 const bundle = await Bun.build({ entrypoints: [join(root, "site/main.ts")], outdir: dist, target: "browser", minify: true, naming: "main.js" });
 if (!bundle.success) throw new Error(bundle.logs.join("\n"));
 
-// Every example guide is offered in the editor (guide.yml first). The schema comment is for editors, not for the page.
-const files = [...new Bun.Glob("*.yml").scanSync(example)].sort((a, b) => (a === "guide.yml" ? -1 : b === "guide.yml" ? 1 : a.localeCompare(b)));
-const examples = await Promise.all(
-  files.map(async (file) => {
-    const text = (await Bun.file(join(example, file)).text()).split("\n").filter((l) => !l.startsWith("# yaml-language-server")).join("\n").trim();
-    return { file, title: (await loadGuide(join(example, file))).title ?? file, yaml: text };
-  }),
-);
+// Each example guide becomes one demo block: an editor (the guide and the stylesheet, as tabs) beside the real player.
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const yaml = escape(examples[0]!.yaml);
-const data = JSON.stringify(examples).replace(/</g, "\\u003c");
+const baseCss = (await Bun.file(join(root, "site/demo.css")).text()).trim();
+let n = 0;
+async function demo(file: string): Promise<string> {
+  const id = `demo-${++n}`;
+  // A guide may add to the stylesheet: site/demo-<name>.css.
+  const extra = Bun.file(join(root, `site/demo-${file.replace(/\.yml$/, "")}.css`));
+  const css = baseCss + ((await extra.exists()) ? "\n" + (await extra.text()).trimEnd() : "");
+  // The schema comment is for editors, not for the page.
+  const yaml = (await Bun.file(join(example, file)).text()).split("\n").filter((l) => !l.startsWith("# yaml-language-server")).join("\n").trim();
+  const title = (await loadGuide(join(example, file))).title ?? file;
+  const field = (kind: string, name: string, text: string, hidden: boolean) =>
+    `<textarea id="${id}-${kind}" data-kind="${kind}" aria-labelledby="${id}-tab-${kind}" aria-describedby="${id}-status" spellcheck="false" autocomplete="off" autocapitalize="off"${hidden ? " hidden" : ""}>${escape(text)}</textarea>`;
+  return `<section class="hero" data-demo="${id}" aria-label="${escape(title)}">
+    <div class="editor">
+      <div class="editor-bar">
+        <div class="tabs" role="tablist" aria-label="Files">
+          <button type="button" role="tab" class="tab" id="${id}-tab-yaml" aria-controls="${id}-yaml" aria-selected="true">${file}</button>
+          <button type="button" role="tab" class="tab" id="${id}-tab-css" aria-controls="${id}-css" aria-selected="false" tabindex="-1">style.css</button>
+        </div>
+        <button type="button" class="reset">Reset</button>
+      </div>
+      ${field("yaml", file, yaml, false)}
+      ${field("css", "style.css", css, true)}
+      <p class="status" id="${id}-status" role="status">Edit the file and the slideshow follows.</p>
+    </div>
+    <div class="stage">
+      <div class="demo" id="${id}-demo" aria-label="${escape(title)}, playing"></div>
+      <p class="caption">Plays the ${file} you see, and updates as you type. Images: <code class="images"></code>, or any <code>https://</code> URL.</p>
+    </div>
+  </section>`;
+}
 
-const html = (await Bun.file(join(root, "site/index.html")).text()).replace("<!--GUIDE_YAML-->", yaml).replace("<!--EXAMPLES-->", data);
+let html = await Bun.file(join(root, "site/index.html")).text();
+for (const m of [...html.matchAll(/<!--DEMO:([\w.-]+)-->/g)]) html = html.replace(m[0], await demo(m[1]!));
 await Bun.write(join(dist, "index.html"), html);
 await copyFile(join(root, "site/site.css"), join(dist, "site.css"));
 await Bun.write(join(dist, ".nojekyll"), "");
