@@ -11,7 +11,7 @@
     "./schema": "./src/schema.ts"
   },
   "scripts": {
-    "dev": "bun src/cli.ts dev example/guide.yml",
+    "dev": "bun --watch src/cli.ts dev example/guide.yml",
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },

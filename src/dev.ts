@@ -2,28 +2,36 @@ import { watch } from "node:fs";
 import { dirname, resolve, sep } from "node:path";
 import { loadGuide } from "./load.ts";
 
-const page = `<!doctype html><meta charset="utf-8"><title>slideguide</title>
-<style>body{font:16px system-ui;margin:0;padding:2rem;background:#f4f4f5}
-.slide{max-width:960px;margin:0 auto 2rem}.slide img{width:100%;display:block;border-radius:8px;box-shadow:0 2px 12px #0003}
-.slide p{margin:.75rem 0 0}.err{white-space:pre-wrap;color:#b00020;background:#fee;padding:1rem;border-radius:8px}</style>
+const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>slideguide</title>
+<style>body{margin:0;padding:2rem 1rem;background:#efeae2;font:16px system-ui}
+#app{max-width:960px;margin:0 auto}h1{max-width:960px;margin:0 auto 1rem;font-size:1.4rem}
+.err{white-space:pre-wrap;color:#b00020;background:#fee;padding:1rem;border-radius:8px}</style>
 <h1 id="t"></h1><div id="app"></div>
-<script>
+<script type="module">
+import { mount } from "/player.js";
 const app = document.getElementById("app");
+let ctl;
 async function render() {
-  const r = await fetch("/guide.json"), d = await r.json();
-  app.replaceChildren();
-  if (d.error) { const e = document.createElement("div"); e.className = "err"; e.textContent = d.error; app.append(e); return; }
+  const d = await (await fetch("/guide.json")).json();
+  if (d.error) { ctl = undefined; const e = document.createElement("div"); e.className = "err"; e.textContent = d.error; app.replaceChildren(e); return; }
   document.getElementById("t").textContent = d.guide.title ?? "";
-  for (const s of d.guide.slides) {
-    const el = document.createElement("div"); el.className = "slide";
-    const img = document.createElement("img"); img.src = "/files/" + encodeURI(s.image) + "?t=" + Date.now();
-    const p = document.createElement("p"); p.innerHTML = s.caption ?? "";
-    el.append(img, p); app.append(el);
-  }
+  ctl = mount(app, d.guide, { base: "/files/", bust: "?t=" + Date.now(), start: ctl?.index ?? 0 });
 }
-render();
-new EventSource("/events").onmessage = render;
+await render();
+// The guide or an image changed ("message"), or the server itself restarted after a code change (a reconnect).
+const events = new EventSource("/events");
+let opened = false;
+events.onmessage = render;
+events.onopen = () => { if (opened) location.reload(); opened = true; };
 </script>`;
+
+let playerJs: Promise<string> | undefined;
+/** The player, bundled for the browser on first request. */
+const player = () =>
+  (playerJs ??= Bun.build({ entrypoints: [new URL("./player.ts", import.meta.url).pathname], target: "browser" }).then((r) => {
+    if (!r.success) throw new Error(r.logs.join("\n"));
+    return r.outputs[0]!.text();
+  }));
 
 /** Live preview: serves the guide and reloads the page when the file or an image changes. */
 export function dev(file: string, port = 3000) {
@@ -43,6 +51,7 @@ export function dev(file: string, port = 3000) {
     async fetch(req) {
       const url = new URL(req.url);
       if (url.pathname === "/") return new Response(page, { headers: { "content-type": "text/html; charset=utf-8" } });
+      if (url.pathname === "/player.js") return new Response(await player(), { headers: { "content-type": "text/javascript; charset=utf-8" } });
       if (url.pathname === "/guide.json") {
         try {
           return Response.json({ guide: await loadGuide(path) });

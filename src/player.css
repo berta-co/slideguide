@@ -1,0 +1,24 @@
+.sg { --fg:#0d0d0d; --muted:#5d5d5d; --line:rgb(0 0 0/.1); --surface:#fff; --sidebar:#f9f9f9; --hover:#ececec; --accent:#d9fdd3; --radius:12px;
+  --shadow:0 1px 2px rgb(0 0 0/.05),0 4px 14px rgb(0 0 0/.05);
+  position:relative; margin:0 0 1rem; color:var(--fg); font:16px/1.5 ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif; }
+.sg *{box-sizing:border-box}
+.sg-viewport{overflow:clip;contain:paint;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);outline-offset:2px}
+.sg-track{display:grid;grid-template-columns:minmax(0,1fr)}
+.sg-slide{grid-area:1/1;min-width:0;margin:0;overflow:clip;background:var(--surface);opacity:0;visibility:hidden;transition:opacity 0s .45s,visibility 0s .45s}
+.sg-slide.sg-current{z-index:1;opacity:1;visibility:visible;transition:opacity .45s ease}
+.sg-shot{position:relative;overflow:clip;background:var(--sidebar)}
+.sg-shot img{display:block;width:100%;height:auto}
+.sg-slide:not(.sg-current) img[loading="lazy"]{display:none}
+.sg p.sg-caption{margin:0;padding:1.25rem 2rem 3.25rem;min-height:6.5rem}
+.sg-n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;margin-inline-end:.5em;border-radius:50%;background:var(--accent);font-weight:600;font-size:.875em}
+.sg-arrow{position:absolute;top:calc((100% - 6.5rem)/2);transform:translateY(-50%);z-index:2;width:2.5rem;height:2.5rem;padding:0;display:grid;place-items:center;border-radius:50%;
+  background:rgb(255 255 255/.92);color:var(--fg);border:1px solid var(--line);box-shadow:var(--shadow);cursor:pointer}
+.sg-arrow svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sg-arrow:hover:not(:disabled){background:var(--hover)}
+.sg-arrow:disabled{opacity:.35;cursor:default}
+.sg-prev{left:.5rem}.sg-next{right:.5rem}
+.sg-dots{position:absolute;left:0;right:0;bottom:.9rem;z-index:2;display:flex;justify-content:center;gap:.4rem}
+.sg-dot{width:.55rem;height:.55rem;padding:0;border-radius:50%;border:0;background:var(--line);cursor:pointer}
+.sg-dot:hover{background:var(--muted)}
+.sg-dot[aria-current]{background:var(--fg)}
+@media (prefers-reduced-motion:reduce){.sg-slide,.sg-slide.sg-current{transition:none}}

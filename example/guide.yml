@@ -2,3 +2,5 @@ title: Dummy guide
 slides:
   - image: dummy.png
     caption: This is the <b>dummy</b> screenshot.
+  - image: dummy2.png
+    caption: This is the <b>second</b> dummy screenshot.
