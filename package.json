@@ -39,6 +39,7 @@
     "src",
     "!src/**/*.test.ts",
     "schema.json",
+    "skills",
     "README.md",
     "LICENSE"
   ],

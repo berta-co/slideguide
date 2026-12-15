@@ -31,35 +31,10 @@
 
   <!--DEMO:guide.yml-->
 
-  <section class="wide">
-    <h2>How it compares</h2>
-    <p>Four ways to show someone how to do something on a screen: a recorded video, a hosted interactive-demo tool such as Arcade or Supademo, a step-capture tool such as Scribe or Tango, and slideguide. These are categories, not reviews of one product, so check a vendor's page before you decide.</p>
-    <div class="scroll">
-      <table class="compare">
-        <thead>
-          <tr><th scope="col"><span class="sr">Feature</span></th><th scope="col" class="us">slideguide</th><th scope="col">Video</th><th scope="col">Hosted demo tools</th><th scope="col">Step-capture tools</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">What you ship</th><td class="us">A text file, your screenshots and a small player</td><td>A video file or a stream</td><td>A link or embed to the vendor's service</td><td>A document on the vendor's service</td></tr>
-          <tr><th scope="row">Size of the 20-second sign-up demo above</th><td class="us">1.6 KB of text, plus 21 KB of AVIF screenshots, plus a 97 KB player (gzipped) that every guide shares</td><td>0.7 MB as H.264 at normal quality, 0.4 MB at lower quality</td><td>Hosted by the vendor</td><td>Hosted by the vendor</td></tr>
-          <tr><th scope="row">How size grows</th><td class="us">With the number of screenshots. Steps and captions are text.</td><td>With the length of the recording</td><td>Not your concern</td><td>Not your concern</td></tr>
-          <tr><th scope="row">Price</th><td class="us">Free</td><td>Free recorders exist; editing and hosting can cost</td><td>Free tiers with limits, then paid plans per seat per month</td><td>Free tiers with limits, then paid plans per seat per month</td></tr>
-          <tr><th scope="row">Open source</th><td class="us">Yes, MIT</td><td>Depends on the recorder</td><td>No, commercial services</td><td>No, commercial services</td></tr>
-          <tr><th scope="row">Easy for a coding agent</th><td class="us">Yes. Plain text with a JSON Schema, and errors that name the field.</td><td>No. It is a binary file.</td><td>Built around a click-through editor</td><td>Built around recording your clicks</td></tr>
-          <tr><th scope="row">Time to make one</th><td class="us">Seconds for an agent to write the file, plus taking the screenshots</td><td>Minutes to hours: record, retake, edit</td><td>Minutes: click through the app, then tidy up</td><td>Minutes: it captures as you click</td></tr>
-          <tr><th scope="row">After the product changes</th><td class="us">Retake the screenshot, or fix a number in the text. The change shows in a diff.</td><td>Record it again</td><td>Recapture the steps in their editor</td><td>Record it again</td></tr>
-          <tr><th scope="row">Always in sync</th><td class="us">Lives in your repository. If a script retakes the screenshots in CI, the guide follows the product.</td><td>Goes stale without anyone noticing</td><td>Lives outside your repository, so someone has to remember</td><td>Lives outside your repository, so someone has to remember</td></tr>
-          <tr><th scope="row">Flexibility</th><td class="us">Your own CSS, your own steps and transitions, any size</td><td>Fixed pixels, one look</td><td>The templates and brand settings the vendor offers</td><td>The document templates the vendor offers</td></tr>
-          <tr><th scope="row">Text you can search, translate and read aloud</th><td class="us">Yes, captions are HTML and the controls use the keyboard</td><td>Only with a caption track</td><td>Varies</td><td>Yes, it is a document</td></tr>
-          <tr><th scope="row">Runs offline, on your own server</th><td class="us">Yes, static files</td><td>Yes</td><td>No</td><td>No</td></tr>
-          <tr><th scope="row">Takes the screenshots for you</th><td class="us">No. You bring them.</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
-          <tr><th scope="row">Voice-over and the real app moving</th><td class="us">No</td><td>Yes</td><td>Some</td><td>No</td></tr>
-          <tr><th scope="row">Needs</th><td class="us">Bun to build and preview. Visitors need only a browser.</td><td>A video player</td><td>An account, and often a browser extension</td><td>An account, and often a browser extension</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="fine">The sizes are measured: the video is a recording of the sign-up demo on this page (960 by 700, about 20 seconds) encoded with ffmpeg. The player is the minified bundle with every built-in step and transition; it includes the schema library, which is most of its weight. The other columns describe the categories as I understand them in December 2026.</p>
-    <p>Pick something else when you need a voice-over, when the point is the real app moving, or when you want a vendor to capture, host and measure views for you. Pick slideguide when the guide should live next to the code, be written by an agent, and stay small.</p>
+  <section>
+    <h2>Why</h2>
+    <p>A guide for a product goes stale the day the product changes. A video has to be recorded again. A hosted tool lives outside your repository, so someone has to remember to recapture it.</p>
+    <p>slideguide keeps the guide as a small text file next to your code. When the product changes you retake a screenshot or fix a number, and the change shows in a diff. A coding agent can write the file, because it is plain text with a JSON Schema, and the whole guide stays a few kilobytes plus your screenshots.</p>
   </section>
 
   <section>
@@ -130,6 +105,46 @@ export default defineConfig(defaultConfig, { steps: [spotlight] });</code></pre>
 bun add -g @berta.co/slideguide            # then: slideguide dev guide.yml
 bun add -d @berta.co/slideguide            # in a project: bunx slideguide dev guide.yml</code></pre>
     <p><code>dev</code> opens a live preview that reloads when the guide, an image or your CSS changes. Start your guide file with <code># yaml-language-server: $schema=schema.json</code> to get completion and checking in your editor. The <a href="https://github.com/berta-co/slideguide#readme">README</a> has the full format.</p>
+  </section>
+
+  <section>
+    <h2>Let your coding agent write guides</h2>
+    <p>The repository ships a small agent skill that teaches a coding agent the guide format. For Claude Code, copy it into your skills folder:</p>
+<pre><code>git clone --depth 1 https://github.com/berta-co/slideguide /tmp/slideguide
+cp -r /tmp/slideguide/skills/slideguide ~/.claude/skills/    # all projects
+# or: cp -r /tmp/slideguide/skills/slideguide .claude/skills/  # this project only</code></pre>
+    <p>Then ask: <q>write a slideguide for the sign-up flow</q>. Other agents can read <code>skills/slideguide/SKILL.md</code> as plain instructions.</p>
+  </section>
+
+  <section class="wide">
+    <h2>How it compares</h2>
+    <p>Four ways to show someone how to do something on a screen: a recorded video, a hosted interactive-demo tool such as Arcade or Supademo, a step-capture tool such as Scribe or Tango, and slideguide. These are categories, not reviews of one product, so check a vendor's page before you decide.</p>
+    <div class="scroll">
+      <table class="compare">
+        <thead>
+          <tr><th scope="col"><span class="sr">Feature</span></th><th scope="col" class="us">slideguide</th><th scope="col">Video</th><th scope="col">Hosted demo tools</th><th scope="col">Step-capture tools</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">What you ship</th><td class="us">A text file, your screenshots and a small player</td><td>A video file or a stream</td><td>A link or embed to the vendor's service</td><td>A document on the vendor's service</td></tr>
+          <tr><th scope="row">Size of the 20-second sign-up demo above</th><td class="us">1.6 KB of text, plus 21 KB of AVIF screenshots, plus a 97 KB player (gzipped) that every guide shares</td><td>0.7 MB as H.264 at normal quality, 0.4 MB at lower quality</td><td>Hosted by the vendor</td><td>Hosted by the vendor</td></tr>
+          <tr><th scope="row">How size grows</th><td class="us">With the number of screenshots. Steps and captions are text.</td><td>With the length of the recording</td><td>Not your concern</td><td>Not your concern</td></tr>
+          <tr><th scope="row">Price</th><td class="us">Free</td><td>Free recorders exist; editing and hosting can cost</td><td>Free tiers with limits, then paid plans per seat per month</td><td>Free tiers with limits, then paid plans per seat per month</td></tr>
+          <tr><th scope="row">Open source</th><td class="us">Yes, MIT</td><td>Depends on the recorder</td><td>No, commercial services</td><td>No, commercial services</td></tr>
+          <tr><th scope="row">Easy for a coding agent</th><td class="us">Yes. Plain text with a JSON Schema, and errors that name the field.</td><td>No. It is a binary file.</td><td>Built around a click-through editor</td><td>Built around recording your clicks</td></tr>
+          <tr><th scope="row">Time to make one</th><td class="us">Seconds for an agent to write the file, plus taking the screenshots</td><td>Minutes to hours: record, retake, edit</td><td>Minutes: click through the app, then tidy up</td><td>Minutes: it captures as you click</td></tr>
+          <tr><th scope="row">After the product changes</th><td class="us">Retake the screenshot, or fix a number in the text. The change shows in a diff.</td><td>Record it again</td><td>Recapture the steps in their editor</td><td>Record it again</td></tr>
+          <tr><th scope="row">Always in sync</th><td class="us">Lives in your repository. If a script retakes the screenshots in CI, the guide follows the product.</td><td>Goes stale without anyone noticing</td><td>Lives outside your repository, so someone has to remember</td><td>Lives outside your repository, so someone has to remember</td></tr>
+          <tr><th scope="row">Flexibility</th><td class="us">Your own CSS, your own steps and transitions, any size</td><td>Fixed pixels, one look</td><td>The templates and brand settings the vendor offers</td><td>The document templates the vendor offers</td></tr>
+          <tr><th scope="row">Text you can search, translate and read aloud</th><td class="us">Yes, captions are HTML and the controls use the keyboard</td><td>Only with a caption track</td><td>Varies</td><td>Yes, it is a document</td></tr>
+          <tr><th scope="row">Runs offline, on your own server</th><td class="us">Yes, static files</td><td>Yes</td><td>No</td><td>No</td></tr>
+          <tr><th scope="row">Takes the screenshots for you</th><td class="us">No. You bring them.</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Voice-over and the real app moving</th><td class="us">No</td><td>Yes</td><td>Some</td><td>No</td></tr>
+          <tr><th scope="row">Needs</th><td class="us">Bun to build and preview. Visitors need only a browser.</td><td>A video player</td><td>An account, and often a browser extension</td><td>An account, and often a browser extension</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">The sizes are measured: the video is a recording of the sign-up demo on this page (960 by 700, about 20 seconds) encoded with ffmpeg. The player is the minified bundle with every built-in step and transition; it includes the schema library, which is most of its weight. The other columns describe the categories as I understand them in December 2026.</p>
+    <p>Pick something else when you need a voice-over, when the point is the real app moving, or when you want a vendor to capture, host and measure views for you. Pick slideguide when the guide should live next to the code, be written by an agent, and stay small.</p>
   </section>
 </main>
 

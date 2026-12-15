@@ -127,6 +127,18 @@ A guide that uses a transition the config does not register fails with the list 
 `slideguide dev` keeps a `schema.json` next to the guide in step with the config (at start and whenever it changes), so point the guide at it
 for editor autocomplete: `# yaml-language-server: $schema=schema.json`. `slideguide schema guide.yml` writes it once without the preview.
 
+## Agent skill
+
+`skills/slideguide/SKILL.md` teaches a coding agent to write and preview a guide. For Claude Code, copy it into your skills folder:
+
+```sh
+git clone --depth 1 https://github.com/berta-co/slideguide /tmp/slideguide
+cp -r /tmp/slideguide/skills/slideguide ~/.claude/skills/      # all projects
+cp -r /tmp/slideguide/skills/slideguide .claude/skills/        # or this project only
+```
+
+Other agents can read the file as plain instructions.
+
 ## License
 
 MIT
