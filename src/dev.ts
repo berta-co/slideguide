@@ -25,13 +25,13 @@ events.onmessage = render;
 events.onopen = () => { if (opened) location.reload(); opened = true; };
 </script>`;
 
-let playerJs: Promise<string> | undefined;
-/** The player, bundled for the browser on first request. */
+const srcDir = new URL(".", import.meta.url).pathname;
+/** The player, bundled for the browser on every request, so an edit to player.ts or player.css shows on the next reload. */
 const player = () =>
-  (playerJs ??= Bun.build({ entrypoints: [new URL("./player.ts", import.meta.url).pathname], target: "browser" }).then((r) => {
+  Bun.build({ entrypoints: [srcDir + "player.ts"], target: "browser" }).then((r) => {
     if (!r.success) throw new Error(r.logs.join("\n"));
     return r.outputs[0]!.text();
-  }));
+  });
 
 /** Live preview: serves the guide and reloads the page when the file or an image changes. */
 export function dev(file: string, port = 3000) {
@@ -40,10 +40,12 @@ export function dev(file: string, port = 3000) {
   const clients = new Set<ReadableStreamDefaultController>();
   const enc = new TextEncoder();
   let timer: Timer | undefined;
-  watch(root, { recursive: true }, () => {
+  const reload = () => {
     clearTimeout(timer);
     timer = setTimeout(() => clients.forEach((c) => c.enqueue(enc.encode("data: reload\n\n"))), 50);
-  });
+  };
+  watch(root, { recursive: true }, reload); // the guide, its images and its style.css
+  watch(srcDir, (_, name) => /^player\./.test(name ?? "") && reload()); // the player itself, while working on slideguide
 
   const server = Bun.serve({
     port,
