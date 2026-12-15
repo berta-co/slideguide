@@ -56,3 +56,14 @@ test("loadConfig explains a config that is broken", async () => {
   await Bun.file(join(dir, "slideguide.config.js")).delete();
   await expect(loadConfig(dir)).rejects.toThrow("boom");
 });
+
+test("example/schema.json matches the example config (run `bun src/cli.ts schema example/guide.yml`)", async () => {
+  const dir = new URL("../example/", import.meta.url).pathname;
+  const { guideJsonSchema } = await import("./json-schema.ts");
+  expect(await Bun.file(join(dir, "schema.json")).json()).toEqual(guideJsonSchema((await loadConfig(dir)).transitions));
+});
+
+test("the example guide is valid with the example config", async () => {
+  const guide = await loadGuide(new URL("../example/guide.yml", import.meta.url).pathname);
+  expect(guide.transition).toBe("flip");
+});

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "title": {
+      "description": "Name of the guide.",
+      "type": "string"
+    },
+    "transition": {
+      "description": "How one slide gives way to the next: fade, slide, none, flip. Default: fade.",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "fade",
+            "slide",
+            "none",
+            "flip"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "flip"
+            },
+            "axis": {
+              "default": "y",
+              "type": "string",
+              "enum": [
+                "x",
+                "y"
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ]
+        }
+      ]
+    },
+    "slides": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Path to the screenshot, relative to this file."
+          },
+          "caption": {
+            "description": "Text shown under the screenshot. May contain <b> and <code>.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "image"
+        ]
+      },
+      "description": "The screenshots, in the order they are shown."
+    }
+  },
+  "required": [
+    "slides"
+  ],
+  "title": "slideguide guide"
+}
