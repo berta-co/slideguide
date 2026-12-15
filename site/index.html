@@ -114,10 +114,9 @@ bun add -d @berta.co/slideguide            # in a project: bunx slideguide dev g
 
   <section>
     <h2>Let your coding agent write guides</h2>
-    <p>The repository ships a small agent skill that teaches a coding agent the guide format. For Claude Code, copy it into your skills folder:</p>
-<pre><code>git clone --depth 1 https://github.com/berta-co/slideguide /tmp/slideguide
-cp -r /tmp/slideguide/skills/slideguide ~/.claude/skills/    # all projects
-# or: cp -r /tmp/slideguide/skills/slideguide .claude/skills/  # this project only</code></pre>
+    <p>The package ships a small agent skill that teaches a coding agent the guide format. For Claude Code, one command installs it:</p>
+<pre><code>bunx @berta.co/slideguide skill              # for all your projects (~/.claude/skills)
+bunx @berta.co/slideguide skill --project    # for this project only (.claude/skills)</code></pre>
     <p>Then ask: <q>write a slideguide for the sign-up flow</q>. Other agents can read <code>skills/slideguide/SKILL.md</code> as plain instructions.</p>
   </section>
 

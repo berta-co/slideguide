@@ -129,12 +129,11 @@ for editor autocomplete: `# yaml-language-server: $schema=schema.json`. `slidegu
 
 ## Agent skill
 
-`skills/slideguide/SKILL.md` teaches a coding agent to write and preview a guide. For Claude Code, copy it into your skills folder:
+`skills/slideguide/SKILL.md` teaches a coding agent to write and preview a guide. For Claude Code, one command installs it:
 
 ```sh
-git clone --depth 1 https://github.com/berta-co/slideguide /tmp/slideguide
-cp -r /tmp/slideguide/skills/slideguide ~/.claude/skills/      # all projects
-cp -r /tmp/slideguide/skills/slideguide .claude/skills/        # or this project only
+bunx @berta.co/slideguide skill              # all your projects (~/.claude/skills)
+bunx @berta.co/slideguide skill --project    # this project only (.claude/skills)
 ```
 
 Other agents can read the file as plain instructions.
