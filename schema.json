@@ -6,6 +6,15 @@
       "description": "Name of the guide.",
       "type": "string"
     },
+    "transition": {
+      "description": "How one slide gives way to the next: fade (default), slide or none.",
+      "type": "string",
+      "enum": [
+        "fade",
+        "slide",
+        "none"
+      ]
+    },
     "slides": {
       "minItems": 1,
       "type": "array",

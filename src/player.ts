@@ -25,6 +25,7 @@ export function mount(root: HTMLElement, guide: Guide, options: { base?: string;
   const box = el("section", "sg", root);
   box.setAttribute("aria-roledescription", "carousel");
   box.setAttribute("aria-label", guide.title ?? "Guide");
+  box.dataset.transition = guide.transition ?? "fade";
   const viewport = el("div", "sg-viewport", box);
   viewport.tabIndex = 0;
   const track = el("div", "sg-track", viewport);
@@ -70,6 +71,8 @@ export function mount(root: HTMLElement, guide: Guide, options: { base?: string;
     index = Math.min(n - 1, Math.max(0, i));
     slides.forEach((s, j) => {
       s.classList.toggle("sg-current", j === index);
+      s.classList.toggle("sg-before", j < index); // where a "slide" transition parks it: left of the current slide
+      s.classList.toggle("sg-after", j > index);
       s.inert = j !== index;
       if (Math.abs(j - index) <= 1) s.querySelector("img")!.loading = "eager"; // slides are stacked: preload the neighbours only
     });

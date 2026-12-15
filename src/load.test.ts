@@ -16,3 +16,13 @@ test("rejects an empty slide list with a readable path", () => {
 test("rejects an unknown extension", () => {
   expect(() => parseGuide("{}", "g.txt")).toThrow("Unsupported");
 });
+
+test("transition is optional and takes fade, slide or none", () => {
+  const text = (t: string) => `${t}slides:\n  - image: a.png\n`;
+  expect(parseGuide(text(""), "g.yml").transition).toBeUndefined();
+  for (const t of ["fade", "slide", "none"] as const) expect(parseGuide(text(`transition: ${t}\n`), "g.yml").transition).toBe(t);
+});
+
+test("rejects an unknown transition with its path", () => {
+  expect(() => parseGuide("transition: spin\nslides:\n  - image: a.png\n", "g.yml")).toThrow("transition");
+});

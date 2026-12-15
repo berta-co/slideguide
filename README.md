@@ -6,6 +6,7 @@ Work in progress. The guide file today:
 
 ```yaml
 title: My guide
+transition: fade          # fade (default), slide or none; the speed is the CSS variable --sg-duration
 slides:
   - image: screenshot.png   # relative to this file
     caption: Click <b>Add</b>.

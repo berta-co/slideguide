@@ -1,5 +1,6 @@
 # yaml-language-server: $schema=../schema.json
 title: Dummy guide
+transition: slide
 slides:
   - image: dummy.png
     caption: This is the <b>dummy</b> screenshot.
