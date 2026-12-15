@@ -11,8 +11,7 @@
 .sg-layer > :nth-child(6n+6) { color: #ff3b9a; }
 /* Fat crayon lines. Widths are in image pixels, and each painting has its own size. */
 .sg-slide:nth-child(1) .sg-layer * { stroke-width: 8px; }
-.sg-slide:nth-child(2) .sg-layer * { stroke-width: 14px; }
-.sg-slide:nth-child(3) .sg-layer * { stroke-width: 6px; }
+.sg-slide:nth-child(2) .sg-layer * { stroke-width: 6px; }
 
 /* ...except the mustache (slide 1, its 10th mark), which is black. */
 .sg-slide:nth-child(1) .sg-layer > :nth-child(10) { color: #000; }

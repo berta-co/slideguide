@@ -60,70 +60,24 @@ slides:
             L0.198 0.210 L0.121 0.247 L0.150 0.187
       - path:
           d: >-
-            M0.80 0.12 C0.76 0.07 0.70 0.11 0.80 0.17
-            C0.90 0.11 0.84 0.07 0.80 0.12
-  - image: pearl.jpg
-    caption: Her pearl is really a <b>gumball</b>!
-    steps:
-      # a crown
-      - path:
-          d: >-
-            M0.52 0.125 L0.52 0.045 L0.58 0.095
-            L0.635 0.025 L0.69 0.095 L0.745 0.045
-            L0.745 0.125 L0.52 0.125
-      - type:
-          box: [0.02, 0.17, 0.28, 0.045]
-          text: Stop staring!!
-      # silly face
-      - zoom:
-          box: [0.18, 0.27, 0.50, 0.35]
-      - ellipse:
-          box: [0.290, 0.3387, 0.094, 0.081]
-      - ellipse:
-          box: [0.422, 0.3597, 0.094, 0.081]
-      - ellipse:
-          box: [0.3135, 0.376, 0.033, 0.028]
-      - ellipse:
-          box: [0.4455, 0.397, 0.033, 0.028]
-      # a clown nose
-      - ellipse:
-          box: [0.331, 0.456, 0.028, 0.024]
-      - click:
-          on: [0.345, 0.468]
-      # blah!
-      - path:
-          d: M0.360 0.530 C0.355 0.585 0.425 0.590 0.420 0.535
-      - wait:
-          ms: 300
-      - zoom: {}
-      # the gumball
-      - zoom:
-          box: [0.50, 0.48, 0.25, 0.13]
-      - arrow:
-          from: [0.73, 0.60]
-          to: [0.665, 0.565]
-      - wait:
-          ms: 300
-      - zoom: {}
+            M0.80 0.12 C0.76 0.07 0.70 0.11
+            0.80 0.17 C0.90 0.11 0.84 0.07 0.80 0.12
   - image: scream.jpg
-    caption: He dropped his <b>ice cream</b>!
+    caption: >-
+      Claude says <b>You're absolutely right!</b>
     steps:
+      # the developer
       - type:
-          box: [0.05, 0.14, 0.90, 0.07]
-          text: I DROPPED MY ICE CREAM!!
+          box: [0.05, 0.12, 0.90, 0.06]
+          text: "> it is STILL broken!!"
+      # Claude Code
+      - type:
+          box: [0.05, 0.21, 0.90, 0.06]
+          text: You're absolutely right!
       - arrow:
-          from: [0.50, 0.22]
+          from: [0.50, 0.29]
           to: [0.50, 0.47]
-      # the ice cream, on the floor
-      - zoom:
-          box: [0.0, 0.42, 1.0, 0.50]
-      - path:
-          d: M0.19 0.82 L0.265 0.95 L0.34 0.82
-      - ellipse:
-          box: [0.20, 0.78, 0.13, 0.07]
-      - click:
-          on: [0.265, 0.76]
-      # his face
+      # the developer's face
       - zoom:
           box: [0.33, 0.45, 0.34, 0.25]
       - ellipse:
@@ -136,11 +90,9 @@ slides:
           d: M0.535 0.572 C0.545 0.60 0.55 0.62 0.545 0.64
       - path:
           d: >-
-            M0.44 0.50 L0.43 0.44 L0.46 0.48 L0.48 0.42
-            L0.50 0.48 L0.53 0.41 L0.54 0.48
-            L0.57 0.43 L0.56 0.50
+            M0.44 0.50 L0.43 0.44 L0.46 0.48
+            L0.48 0.42 L0.50 0.48 L0.53 0.41
+            L0.54 0.48 L0.57 0.43 L0.56 0.50
       - wait:
           ms: 400
-      # back out, to see it all
-      - zoom:
-          box: [0.0, 0.42, 1.0, 0.50]
+      - zoom: {}
