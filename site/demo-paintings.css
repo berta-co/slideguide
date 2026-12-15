@@ -1,4 +1,23 @@
 
+/* Very childish: thick crayon colors that cycle through the marks, a comic font, a candy border. */
+.sg-viewport { border: 5px solid #ff6fb5; border-radius: 28px; }
+.sg-caption { font: 700 1.2rem "Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive; }
+.sg-n { background: #ff6fb5; color: #fff; }
+.sg-layer > :nth-child(6n+1) { color: #ff2d55; }
+.sg-layer > :nth-child(6n+2) { color: #ff9500; }
+.sg-layer > :nth-child(6n+3) { color: #22b14c; }
+.sg-layer > :nth-child(6n+4) { color: #0a84ff; }
+.sg-layer > :nth-child(6n+5) { color: #af52de; }
+.sg-layer > :nth-child(6n+6) { color: #ff3b9a; }
+/* Fat crayon lines. Widths are in image pixels, and each painting has its own size. */
+.sg-slide:nth-child(1) .sg-layer * { stroke-width: 8px; }
+.sg-slide:nth-child(2) .sg-layer * { stroke-width: 14px; }
+.sg-slide:nth-child(3) .sg-layer * { stroke-width: 6px; }
+
+/* ...except the mustache (slide 1, its 10th mark), which is black. */
+.sg-slide:nth-child(1) .sg-layer > :nth-child(10) { color: #000; }
+.sg-highlight { fill: #ff6fb5; fill-opacity: .6; }
+
 /* On a painting, typed text is white with a dark halo, so it reads on any color. */
 .sg-type, .sg-type * { fill: #fff; }
-.sg-type { filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 5px #000b); }
+.sg-type { font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive; filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 5px #000b); }

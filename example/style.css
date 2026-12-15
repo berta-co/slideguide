@@ -96,3 +96,19 @@ h1 {
   70%, 100% { box-shadow: 0 0 0 .9rem #25d36600; }
 }
 @media (prefers-reduced-motion: reduce) { .sg-next[data-attention] { animation: none; } }
+
+/* Bottom right: plays the slide's steps again. */
+.sg-replay {
+  width: 2rem;
+  height: 2rem;
+  margin: 0 .75rem .6rem 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fffe;
+  border: 1px solid #0001;
+  cursor: pointer;
+}
+.sg-replay svg { width: 1.1em; height: 1.1em; }
+.sg-replay:disabled { opacity: .35; cursor: default; }

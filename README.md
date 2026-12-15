@@ -89,6 +89,9 @@ when the slide changes, and fires a `sg:done` event on the slideshow (`detail.in
 .sg-next[data-attention] { animation: pulse 1.6s ease-out infinite; }
 ```
 
+**Replay.** A button at the bottom right (`.sg-replay`) plays the current slide's steps again from the start; it is disabled on a slide with
+no steps. From code, `mount(...)` returns a controller with `replay()` next to `go`, `next`, `previous` and `destroy`.
+
 ## Transitions
 
 Nothing is built into the player: transitions are extensions. `@berta.co/slideguide/transitions` has `fade`, `slide`, `none` and `flip`,

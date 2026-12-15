@@ -2,7 +2,7 @@
    Colors, borders, spacing, fonts and the look of the controls belong to the page. Hooks:
    .sg (--sg-duration, data-transition) .sg-viewport .sg-slide .sg-current .sg-leaving .sg-before .sg-after .sg-shot .sg-stage .sg-layer
    (marks, by step:) .sg-ellipse .sg-rectangle .sg-highlight .sg-underline .sg-arrow-shaft .sg-arrow-head .sg-path .sg-type .sg-click
-   .sg-caption .sg-n .sg-arrow .sg-prev .sg-next[data-attention] .sg-dots .sg-dot[aria-current] */
+   .sg-caption .sg-n .sg-arrow .sg-prev .sg-next[data-attention] .sg-replay .sg-dots .sg-dot[aria-current] */
 .sg, .sg * { box-sizing: border-box; }
 .sg { position: relative; width: 100%; height: 100%; }
 .sg-viewport { width: 100%; height: 100%; overflow: hidden; overflow: clip; }
@@ -29,7 +29,8 @@
 .sg-slide:not(.sg-current) img[loading="lazy"] { display: none; }
 .sg-caption { margin: 0; flex: none; }
 .sg-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; }
-:where(.sg-arrow svg) { width: 1.5em; height: 1.5em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:where(.sg-arrow svg, .sg-replay svg) { width: 1.5em; height: 1.5em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sg-prev { left: 0; }
 .sg-next { right: 0; }
+.sg-replay { position: absolute; right: 0; bottom: 0; z-index: 1; }
 .sg-dots { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; justify-content: center; }

@@ -3,10 +3,11 @@ import type { Config } from "./config.ts";
 import { planSteps } from "./plan.ts";
 import type { Guide } from "./schema.ts";
 
-export type Controller = { readonly index: number; go(i: number): void; next(): void; previous(): void; destroy(): void };
+export type Controller = { readonly index: number; go(i: number): void; next(): void; previous(): void; replay(): void; destroy(): void };
 
 const SVG = "http://www.w3.org/2000/svg";
 const CHEVRON = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const REPLAY = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`;
 
 /** `--sg-duration` in milliseconds (the CSS value may be in s or ms). */
 function durationMs(el: Element): number {
@@ -104,6 +105,11 @@ export function mount(
   next.type = "button";
   next.ariaLabel = "Next";
   next.innerHTML = CHEVRON("m9 18 6-6-6-6");
+  // Bottom right: plays this slide's steps again. It does nothing on a slide that has none, so it is disabled there.
+  const replayButton = el("button", "sg-replay", box);
+  replayButton.type = "button";
+  replayButton.ariaLabel = "Replay";
+  replayButton.innerHTML = REPLAY;
   const dotsBox = el("div", "sg-dots", box);
   const dots = guide.slides.map((_, i) => {
     const d = el("button", "sg-dot", dotsBox);
@@ -188,6 +194,7 @@ export function mount(
     dots.forEach((d, j) => (j === index ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")));
     prev.disabled = index === 0;
     next.disabled = index === n - 1;
+    replayButton.disabled = !guide.slides[index]!.steps?.length;
     next.removeAttribute("data-attention"); // the slide being left was done; the new one is not yet
     const animate = started && index !== was ? transition?.animate : undefined;
     const animated = !!animate;
@@ -215,6 +222,16 @@ export function mount(
     started = true;
   }
 
+  /** Plays the current slide's steps again from the start: the marks and the camera go back to how the slide began. */
+  function replay() {
+    if (!guide.slides[index]!.steps?.length) return;
+    settle(); // a transition in progress ends here, with the new slide shown
+    next.removeAttribute("data-attention");
+    slides.forEach((_, j) => clearSteps(j));
+    void playSteps(index);
+  }
+
+  replayButton.addEventListener("click", replay);
   prev.addEventListener("click", () => go(index - 1));
   next.addEventListener("click", () => go(index + 1));
   viewport.addEventListener("keydown", (e) => {
@@ -231,5 +248,5 @@ export function mount(
   });
 
   go(options.start ?? 0);
-  return { get index() { return index; }, go, next: () => go(index + 1), previous: () => go(index - 1), destroy: () => root.replaceChildren() };
+  return { get index() { return index; }, go, next: () => go(index + 1), previous: () => go(index - 1), replay, destroy: () => root.replaceChildren() };
 }
