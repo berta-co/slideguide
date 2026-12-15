@@ -4,13 +4,10 @@ import { flip } from "../src/transitions/index.ts"; //                          
 
 /**
  * The transitions this guide can use (`transition: <name>`, or `transition: { type: <name>, <param>: ... }` when it takes
- * params). A config replaces the default one, so this spreads it to keep fade, slide and none, and adds flip.
+ * params). A config replaces the default one, so this merges it in (to keep fade, slide and none) and adds flip.
  *
  * To write your own, see src/transitions/flip.ts: a `defineTransition({ name, params?, css?, animate? })`, where `animate`
  * gets the leaving slide (`from`) and the arriving one (`to`), stacked, and returns the Web Animations it started.
  * `slideguide dev` keeps schema.json (the editor schema) in step with this file.
  */
-export default defineConfig({
-  ...defaultConfig,
-  transitions: [...defaultConfig.transitions!, flip],
-});
+export default defineConfig(defaultConfig, { transitions: [flip] });

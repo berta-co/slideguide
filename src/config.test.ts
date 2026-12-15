@@ -3,6 +3,7 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
+import { defineConfig } from "./config.ts";
 import { defaultConfig } from "./defaults.ts";
 import { loadGuide, parseGuide } from "./load.ts";
 import { loadConfig } from "./load-config.ts";
@@ -105,4 +106,31 @@ test("writeGuideSchema writes schema.json with the config's transitions, and lea
   await writeFile(join(dir, "slideguide.config.js"), "export default { transitions: [{ name: 'spin' }, { name: 'wipe' }] };");
   expect((await writeGuideSchema(dir)).changed).toBe(true);
   expect(JSON.stringify(await Bun.file(first.path).json())).toContain('"wipe"');
+});
+
+test("defineConfig adds up the transitions of its fragments, in order", () => {
+  const c = defineConfig(defaultConfig, { transitions: [spin] }, { transitions: [flip] });
+  expect(c.transitions?.map((t) => t.name)).toEqual(["fade", "slide", "none", "spin", "flip"]);
+  expect(c.defaultTransition).toBe("fade");
+});
+
+test("defineConfig without the default config has only what is listed", () => {
+  expect(defineConfig({ transitions: [spin] }).transitions?.map((t) => t.name)).toEqual(["spin"]);
+  expect(defineConfig().transitions).toEqual([]);
+});
+
+test("a later fragment replaces a transition of the same name, in place", () => {
+  const myFade = { name: "fade", css: "x" };
+  const c = defineConfig(defaultConfig, { transitions: [myFade] });
+  expect(c.transitions?.map((t) => t.name)).toEqual(["fade", "slide", "none"]);
+  expect(c.transitions?.[0]).toBe(myFade);
+});
+
+test("defaultTransition is the last one given", () => {
+  expect(defineConfig(defaultConfig, { defaultTransition: "slide" }).defaultTransition).toBe("slide");
+  expect(defineConfig({ defaultTransition: "slide" }, { transitions: [spin] }).defaultTransition).toBe("slide");
+});
+
+test("one fragment can not register a name twice", () => {
+  expect(() => defineConfig({ transitions: [spin, spin] })).toThrow('"spin"');
 });

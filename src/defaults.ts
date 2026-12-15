@@ -3,8 +3,8 @@ import { fade, none, slide } from "./transitions/index.ts";
 
 /**
  * The config used for a guide whose folder has no slideguide.config.*. Nothing is built into the player: these are
- * ordinary transitions. A config of your own replaces this one, so spread it to keep them:
- *   defineConfig({ ...defaultConfig, transitions: [...defaultConfig.transitions!, myTransition] })
+ * ordinary transitions. A config of your own replaces this one; to keep these, merge it in:
+ *   defineConfig(defaultConfig, { transitions: [myTransition] })
  */
 export const defaultConfig = defineConfig({
   transitions: [fade, slide, none],

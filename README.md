@@ -33,7 +33,8 @@ See `docs/design.md` for where this is going.
 
 Nothing is built into the player: transitions are extensions. `slideguide/transitions` has `fade`, `slide`, `none` and `flip`,
 and a guide folder with no `slideguide.config.ts` gets `defaultConfig` (`slideguide/defaults`): fade, slide and none, with fade as the
-default for a guide that names none. A config of your own *replaces* that, so spread it to keep them:
+default for a guide that names none. A config of your own *replaces* that. `defineConfig` merges the fragments you give it, left to right, so
+pass `defaultConfig` first to keep those and add yours (leave it out to have only your own):
 
 ```ts
 import { z } from "zod";
@@ -50,11 +51,11 @@ const drop = defineTransition({
   },
 });
 
-export default defineConfig({
-  ...defaultConfig,                                        // defaultTransition: "fade"
-  transitions: [...defaultConfig.transitions!, flip, drop],
-});
+export default defineConfig(defaultConfig, { transitions: [flip, drop] });
 ```
+
+Merging: `transitions` add up (a later fragment that registers an existing name replaces it, so you can swap `fade` for your own), and
+`defaultTransition` is the last one given, e.g. `defineConfig(defaultConfig, { defaultTransition: "slide" })`.
 
 Then `transition: drop` (or the object form) is valid in the guide. `animate` returns the Web Animations it started; the outgoing slide
 stays visible (`.sg-leaving`) until they finish, and they are cancelled if the reader moves on early. `--sg-duration` sets the time.
