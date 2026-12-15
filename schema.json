@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "title": {
+      "description": "Name of the guide.",
+      "type": "string"
+    },
+    "slides": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Path to the screenshot, relative to this file."
+          },
+          "caption": {
+            "description": "Text shown under the screenshot. May contain <b> and <code>.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "image"
+        ]
+      },
+      "description": "The screenshots, in the order they are shown."
+    }
+  },
+  "required": [
+    "slides"
+  ],
+  "$id": "https://raw.githubusercontent.com/berta-co/slideguide/main/schema.json",
+  "title": "slideguide guide"
+}

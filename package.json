@@ -8,12 +8,14 @@
     "slideguide": "src/cli.ts"
   },
   "exports": {
-    "./schema": "./src/schema.ts"
+    "./schema": "./src/schema.ts",
+    "./schema.json": "./schema.json"
   },
   "scripts": {
     "dev": "bun --watch src/cli.ts dev example/guide.yml",
     "test": "bun test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "schema": "bun src/json-schema.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

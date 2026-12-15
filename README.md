@@ -11,6 +11,14 @@ slides:
     caption: Click <b>Add</b>.
 ```
 
+Editor autocomplete and validation: start the file with
+
+```yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/berta-co/slideguide/main/schema.json
+```
+
+(for `.json` files, add `"$schema": "<the same URL>"`). The schema is generated from the zod schema with `bun run schema`.
+
 Live preview, reloads when the file or an image changes:
 
 ```sh
