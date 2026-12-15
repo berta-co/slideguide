@@ -80,6 +80,9 @@
                     "ellipse"
                   ],
                   "additionalProperties": false
+                },
+                {
+                  "not": {}
                 }
               ]
             }

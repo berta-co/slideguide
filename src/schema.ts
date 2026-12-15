@@ -58,7 +58,8 @@ export function createGuideSchema(config: Pick<Config, "transitions" | "defaultT
   const stepVariants = steps.map((t) => z.strictObject({ [t.name]: t.params }));
   const stepRef: z.ZodType = !stepVariants.length
     ? z.never({ error: stepError })
-    : z.union(stepVariants as unknown as [z.ZodType, z.ZodType, ...z.ZodType[]], { error: stepError }); // also for one: the same message
+    : z.union(stepVariants.length > 1 ? (stepVariants as unknown as [z.ZodType, z.ZodType]) : [stepVariants[0]!, z.never()], { error: stepError });
+  // (zod reports a union of one as that one variant, which would lose the "Unknown step" message; the never() is only for that)
   const slide = z.object({
     ...slideFields,
     steps: z.array(stepRef).optional().describe(`What happens on the screenshot, in order, each step starting when the previous one ends: ${stepNames.join(", ") || "(none registered)"}.`),
