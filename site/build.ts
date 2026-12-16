@@ -70,5 +70,8 @@ for (const m of [...html.matchAll(/<!--DEMO:([\w.-]+)-->/g)]) html = html.replac
 await Bun.write(join(dist, "index.html"), html);
 await copyFile(join(root, "site/site.css"), join(dist, "site.css"));
 await copyFile(join(root, "site/berta-logo.svg"), join(dist, "berta-logo.svg"));
+await copyFile(join(root, "site/og.png"), join(dist, "og.png"));
+await Bun.write(join(dist, "robots.txt"), "User-agent: *\nAllow: /\n\nSitemap: https://berta-co.github.io/slideguide/sitemap.xml\n");
+await Bun.write(join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://berta-co.github.io/slideguide/</loc></url></urlset>\n`);
 await Bun.write(join(dist, ".nojekyll"), "");
 console.log(`Built ${dist}`);
