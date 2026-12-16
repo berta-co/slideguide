@@ -58,7 +58,7 @@ slideguide build signup.yml billing.yml --out public/guides   # several guides, 
 
 It checks each guide, then writes into the folder:
 
-- `slideguide.js`: the player plus your `slideguide.config.*` (or the default one), as one script (about 400 KB, 100 KB gzipped, most of it zod).
+- `slideguide.js`: the player plus your `slideguide.config.*` (or the default one), as one script (about 18 KB, 7 KB gzipped: zod stays out of it, since `build` has already validated the guides; a config's own code must not call `.parse()` in the browser).
 - `<name>.json` for each guide, named after its file.
 - a copy of each local image a guide uses, in a folder named after the guide (`signup/shots/1.png`), so two guides with an image of the same name never overwrite each other. `https://` images stay as they are.
 

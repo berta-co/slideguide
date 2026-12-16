@@ -52,3 +52,12 @@ test("guides with the same name or different configs are refused", async () => {
   await expect(build([join(src, "a/g.yml"), join(src, "b/h.yml")], join(src, "out"))).rejects.toThrow("different configs");
   await rm(src, { recursive: true });
 });
+
+test("the script has no zod in it: the guide was validated at build time", async () => {
+  const src = await folder({ "g.yml": "slides:\n  - image: a.png\n", "a.png": "x" });
+  await build([join(src, "g.yml")], join(src, "out"));
+  const script = await Bun.file(join(src, "out/slideguide.js")).text();
+  expect(script).not.toContain("ZodError");
+  expect(script.length).toBeLessThan(60_000); // it was about 400 KB with zod
+  await rm(src, { recursive: true });
+});

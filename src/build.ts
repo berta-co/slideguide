@@ -3,6 +3,21 @@ import { basename, dirname, extname, join, relative, resolve, sep } from "node:p
 import { findConfig, loadConfig } from "./load-config.ts";
 import { loadGuide } from "./load.ts";
 
+/**
+ * The page never validates: `build` has already checked each guide and written it with its defaults applied. Steps and transitions
+ * only declare their params with zod (for the CLI and the editor schema), so in the script `zod` is replaced by this stand-in,
+ * where every call just returns itself. That keeps most of the weight (zod) out of the script. A config's own code must not call
+ * `.parse()` in the browser.
+ */
+const NO_ZOD = `const any = new Proxy(function () {}, { get: (_, k) => (k === "then" ? undefined : any), apply: () => any });\nexport const z = any;\nexport default any;`;
+const withoutZod: Bun.BunPlugin = {
+  name: "without-zod",
+  setup(b) {
+    b.onResolve({ filter: /^zod$/ }, () => ({ path: "zod", namespace: "no-zod" }));
+    b.onLoad({ filter: /.*/, namespace: "no-zod" }, () => ({ contents: NO_ZOD, loader: "js" }));
+  },
+};
+
 const srcDir = new URL(".", import.meta.url).pathname;
 
 /**
@@ -49,7 +64,7 @@ export async function build(files: string[], out: string): Promise<{ script: str
   }
 
   const entry = `import { embed } from ${JSON.stringify(srcDir + "embed.ts")};\nimport config from ${JSON.stringify(config ?? srcDir + "defaults.ts")};\nwindow.slideguide = embed(config);`;
-  const bundle = await Bun.build({ entrypoints: ["slideguide-entry.ts"], files: { "slideguide-entry.ts": entry }, target: "browser", format: "iife", minify: true });
+  const bundle = await Bun.build({ entrypoints: ["slideguide-entry.ts"], files: { "slideguide-entry.ts": entry }, target: "browser", format: "iife", minify: true, plugins: [withoutZod] });
   if (!bundle.success) throw new Error(bundle.logs.join("\n"));
   await Bun.write(join(outDir, "slideguide.js"), bundle.outputs[0]!);
   return { script: "slideguide.js", guides: built };
