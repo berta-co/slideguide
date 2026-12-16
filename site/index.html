@@ -134,7 +134,33 @@ bun add -d @berta.co/slideguide            # in a project: bunx slideguide dev g
     <p>Then add an element with a height and the script to any page:</p>
 <pre><code>&lt;div data-slideguide="guide/guide.json" style="height: 560px"&gt;&lt;/div&gt;
 &lt;script src="guide/slideguide.js" defer&gt;&lt;/script&gt;</code></pre>
-    <p>Each such element gets its own slideshow, so one script serves any number of guides. Add <code>data-play-when-visible</code> to start a guide when the reader scrolls to it. Style it with your site's CSS, as above.</p>
+    <p>Each such element gets its own slideshow, so one script serves any number of guides: <code>build signup.yml billing.yml</code> builds them together. Add <code>data-play-when-visible</code> to start a guide when the reader scrolls to it. Style it with your site's CSS, as above.</p>
+  </section>
+
+  <section id="faq">
+    <h2>FAQ</h2>
+    <h3>How do I make a responsive guide?</h3>
+    <p>A guide is a fixed set of screenshots, so the simplest way is a second guide: take the screenshots again at a phone's size and write a <code>guide-mobile.yml</code> next to <code>guide.yml</code>. The captions can stay and the boxes change, as the buttons sit somewhere else on a phone. Build both together, then let the page pick one before the script runs:</p>
+<pre><code>bunx @berta.co/slideguide build guide.yml guide-mobile.yml --out public/guide</code></pre>
+<pre><code>&lt;div id="guide" style="height: 560px"&gt;&lt;/div&gt;
+&lt;script&gt;
+  guide.dataset.slideguide = matchMedia("(max-width: 600px)").matches ? "guide/guide-mobile.json" : "guide/guide.json";
+&lt;/script&gt;
+&lt;script src="guide/slideguide.js" defer&gt;&lt;/script&gt;</code></pre>
+    <p>The choice is made when the page loads, not when the window is resized. The slideshow itself always fits the width of its element, so a guide that needs no different screenshots needs no second file.</p>
+
+    <h3>How do I handle multiple languages?</h3>
+    <p>The same way: one guide file per language, <code>guide-en.yml</code>, <code>guide-he.yml</code> and so on. Each has its own captions (and the <code>text</code> a <code>type</code> step types); the steps can be copied unchanged if the screenshots are the same. If the interface itself is translated, each language needs its own screenshots, which is what a second file is for anyway. Build them together and pick by the page's language:</p>
+<pre><code>bunx @berta.co/slideguide build guide-en.yml guide-he.yml --out public/guide</code></pre>
+<pre><code>&lt;div id="guide" style="height: 560px"&gt;&lt;/div&gt;
+&lt;script&gt;
+  guide.dataset.slideguide = "guide/guide-" + (document.documentElement.lang || "en") + ".json";
+&lt;/script&gt;
+&lt;script src="guide/slideguide.js" defer&gt;&lt;/script&gt;</code></pre>
+    <p>Each guide gets its own copy of the images it uses, even when two languages share a screenshot, so a guide in many languages repeats its files. Captions are plain HTML, so you can set <code>direction: rtl</code> in your CSS for a right-to-left language.</p>
+
+    <h3>Can I combine the two?</h3>
+    <p>Yes: one file per combination (<code>guide-he-mobile.yml</code>) and build the name in the script from both checks. There is no built-in switch yet; the page decides which file to show.</p>
   </section>
 
   <section>

@@ -50,13 +50,16 @@ See `docs/design.md` for where this is going.
 
 ```sh
 slideguide build guide.yml --out public/guide     # --out defaults to slideguide-dist
+slideguide build signup.yml billing.yml --out public/guides   # several guides, one script
 ```
 
-It checks the guide, then writes into the folder:
+It checks each guide, then writes into the folder:
 
 - `slideguide.js`: the player plus your `slideguide.config.*` (or the default one), as one script (about 400 KB, 100 KB gzipped, most of it zod).
-- `guide.json`: the validated guide, named after your file.
-- a copy of each local image the guide uses, keeping its path relative to the guide. `https://` images stay as they are.
+- `<name>.json` for each guide, named after its file.
+- a copy of each local image a guide uses, in a folder named after the guide (`signup/shots/1.png`), so two guides with an image of the same name never overwrite each other. `https://` images stay as they are.
+
+Guides built together must use the same config (the one next to them, or the default); `build` stops and says so when they differ, and two guides may not share a file name. Build guides with different configs into different folders, on different pages.
 
 On the page, add an element with a height, and the script:
 
@@ -65,7 +68,7 @@ On the page, add an element with a height, and the script:
 <script src="guide/slideguide.js" defer></script>
 ```
 
-Every `[data-slideguide]` element gets its own slideshow, so several guides can share one script (build each into the same folder).
+Every `[data-slideguide]` element gets its own slideshow, so several guides share one script (list them in one `build`, or run `build` again into the same folder).
 Images load from the folder the JSON is in. Add `data-play-when-visible` to hold the steps until the reader scrolls to it. The player brings no look of its own: style it
 with your site's CSS (the `.sg-*` classes below). Upload the folder anywhere that serves static files.
 
