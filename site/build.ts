@@ -1,5 +1,6 @@
 import { copyFile, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
+import { createHighlighter } from "shiki";
 import { loadGuide } from "../src/load.ts";
 
 /** Builds the web page into site/dist: the page, its styles, the real player bundled with the example's config, and the example guide. */
@@ -67,6 +68,17 @@ async function demo(file: string): Promise<string> {
 
 let html = await Bun.file(join(root, "site/index.html")).text();
 for (const m of [...html.matchAll(/<!--DEMO:([\w.-]+)-->/g)]) html = html.replace(m[0], await demo(m[1]!));
+
+// Code blocks: `<pre><code class="language-x">` becomes highlighted at build time (no script on the page for it) and gets a copy button.
+const unescape = (s: string) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const highlighter = await createHighlighter({ themes: ["github-dark"], langs: ["sh", "html", "yaml", "css", "ts"] });
+let blocks = 0;
+html = html.replace(/<pre><code class="language-(\w+)">([\s\S]*?)<\/code><\/pre>/g, (_, lang: string, code: string) => {
+  const id = `code-${++blocks}`;
+  // Shiki's own <pre> carries a background and fonts; the page's CSS decides those, so only its colored tokens are kept.
+  const tokens = highlighter.codeToHtml(unescape(code), { lang, theme: "github-dark" }).match(/<code>([\s\S]*)<\/code>/)![1]!;
+  return `<div class="code"><pre><code id="${id}">${tokens}</code></pre><button type="button" class="copy" data-copy="#${id}" aria-label="Copy code">Copy</button></div>`;
+});
 await Bun.write(join(dist, "index.html"), html);
 await copyFile(join(root, "site/site.css"), join(dist, "site.css"));
 await copyFile(join(root, "site/berta-logo.svg"), join(dist, "berta-logo.svg"));

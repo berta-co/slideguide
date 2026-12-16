@@ -82,14 +82,14 @@
   <section>
     <h2>Transitions</h2>
     <p>Between slides the guide can <code>fade</code>, <code>slide</code>, <code>flip</code> or switch at once with <code>none</code>. Set it once for the whole guide:</p>
-<pre><code>transition: flip</code></pre>
+<pre><code class="language-yaml">transition: flip</code></pre>
     <p>The demo above uses <code>flip</code>. When a slide has finished playing, the next button gets a <code>data-attention</code> attribute, so you can make it pulse, as it does here.</p>
   </section>
 
   <section>
     <h2>Style it yourself</h2>
     <p>slideguide only lays things out. Colors, fonts, borders and the look of the marks come from your own CSS, and your rules win without any <code>!important</code>. In the demos on this page, open the <code>style.css</code> tab and change it.</p>
-<pre><code>.sg-layer     { color: #e5322d; }              /* the marks */
+<pre><code class="language-css">.sg-layer     { color: #e5322d; }              /* the marks */
 .sg-highlight { fill: #ffe14d; fill-opacity: .45; }
 .sg-type      { font-family: system-ui; }
 .sg-next[data-attention] { animation: pulse 1.6s infinite; }</code></pre>
@@ -98,7 +98,7 @@
   <section>
     <h2>Add your own steps and transitions</h2>
     <p>Nothing is built into the player. Fade, slide and every step above are ordinary definitions that a <code>slideguide.config.ts</code> next to your guide can extend. Your additions are checked in the guide, and offered by your editor, like the built-in ones.</p>
-<pre><code>import { z } from "zod";
+<pre><code class="language-ts">import { z } from "zod";
 import { defineConfig, defineStep } from "@berta.co/slideguide/config";
 import { defaultConfig } from "@berta.co/slideguide/defaults";
 
@@ -121,7 +121,7 @@ export default defineConfig(defaultConfig, { steps: [spotlight] });</code></pre>
 
   <section>
     <h2>Install</h2>
-<pre><code>bunx @berta.co/slideguide dev guide.yml    # nothing to install
+<pre><code class="language-sh">bunx @berta.co/slideguide dev guide.yml    # nothing to install
 bun add -g @berta.co/slideguide            # then: slideguide dev guide.yml
 bun add -d @berta.co/slideguide            # in a project: bunx slideguide dev guide.yml</code></pre>
     <p><code>dev</code> opens a live preview that reloads when the guide, an image or your CSS changes. Start your guide file with <code># yaml-language-server: $schema=schema.json</code> to get completion and checking in your editor. The <a href="https://github.com/berta-co/slideguide#readme">README</a> has the full format.</p>
@@ -130,9 +130,9 @@ bun add -d @berta.co/slideguide            # in a project: bunx slideguide dev g
   <section>
     <h2>Put it on your website</h2>
     <p>One command turns a guide into static files: a script, the guide as JSON and its images. No framework or bundler needed.</p>
-<pre><code>bunx @berta.co/slideguide build guide.yml --out public/guide</code></pre>
+<pre><code class="language-sh">bunx @berta.co/slideguide build guide.yml --out public/guide</code></pre>
     <p>Then add an element with a height and the script to any page:</p>
-<pre><code>&lt;div data-slideguide="guide/guide.json" style="height: 560px"&gt;&lt;/div&gt;
+<pre><code class="language-html">&lt;div data-slideguide="guide/guide.json" style="height: 560px"&gt;&lt;/div&gt;
 &lt;script src="guide/slideguide.js" defer&gt;&lt;/script&gt;</code></pre>
     <p>Each such element gets its own slideshow, so one script serves any number of guides: <code>build signup.yml billing.yml</code> builds them together. Add <code>data-play-when-visible</code> to start a guide when the reader scrolls to it. Style it with your site's CSS, as above.</p>
   </section>
@@ -141,8 +141,8 @@ bun add -d @berta.co/slideguide            # in a project: bunx slideguide dev g
     <h2>FAQ</h2>
     <h3>How do I make a responsive guide?</h3>
     <p>A guide is a fixed set of screenshots, so the simplest way is a second guide: take the screenshots again at a phone's size and write a <code>guide-mobile.yml</code> next to <code>guide.yml</code>. The captions can stay and the boxes change, as the buttons sit somewhere else on a phone. Build both together, then let the page pick one before the script runs:</p>
-<pre><code>bunx @berta.co/slideguide build guide.yml guide-mobile.yml --out public/guide</code></pre>
-<pre><code>&lt;div id="guide" style="height: 560px"&gt;&lt;/div&gt;
+<pre><code class="language-sh">bunx @berta.co/slideguide build guide.yml guide-mobile.yml --out public/guide</code></pre>
+<pre><code class="language-html">&lt;div id="guide" style="height: 560px"&gt;&lt;/div&gt;
 &lt;script&gt;
   guide.dataset.slideguide = matchMedia("(max-width: 600px)").matches ? "guide/guide-mobile.json" : "guide/guide.json";
 &lt;/script&gt;
@@ -150,9 +150,9 @@ bun add -d @berta.co/slideguide            # in a project: bunx slideguide dev g
     <p>The choice is made when the page loads, not when the window is resized. The slideshow itself always fits the width of its element, so a guide that needs no different screenshots needs no second file.</p>
 
     <h3>How do I handle multiple languages?</h3>
-    <p>The same way: one guide file per language, <code>guide-en.yml</code>, <code>guide-he.yml</code> and so on. Each has its own captions (and the <code>text</code> a <code>type</code> step types); the steps can be copied unchanged if the screenshots are the same. If the interface itself is translated, each language needs its own screenshots, which is what a second file is for anyway. Build them together and pick by the page's language:</p>
-<pre><code>bunx @berta.co/slideguide build guide-en.yml guide-he.yml --out public/guide</code></pre>
-<pre><code>&lt;div id="guide" style="height: 560px"&gt;&lt;/div&gt;
+    <p>The same way: one guide file per language, <code>guide-en.yml</code>, <code>guide-he.yml</code> and so on. Each has its own captions (and the <code>text</code> that a <code>type</code> step types); the steps can be copied unchanged if the screenshots are the same. If the interface itself is translated, each language needs its own screenshots, which is what a second file is for anyway. Build them together and pick by the page's language:</p>
+<pre><code class="language-sh">bunx @berta.co/slideguide build guide-en.yml guide-he.yml --out public/guide</code></pre>
+<pre><code class="language-html">&lt;div id="guide" style="height: 560px"&gt;&lt;/div&gt;
 &lt;script&gt;
   guide.dataset.slideguide = "guide/guide-" + (document.documentElement.lang || "en") + ".json";
 &lt;/script&gt;
@@ -166,7 +166,7 @@ bun add -d @berta.co/slideguide            # in a project: bunx slideguide dev g
   <section>
     <h2>Let your coding agent write guides</h2>
     <p>The package ships a small agent skill that teaches a coding agent the guide format. For Claude Code, one command installs it:</p>
-<pre><code>bunx @berta.co/slideguide skill              # for all your projects (~/.claude/skills)
+<pre><code class="language-sh">bunx @berta.co/slideguide skill              # for all your projects (~/.claude/skills)
 bunx @berta.co/slideguide skill --project    # for this project only (.claude/skills)</code></pre>
     <p>Then ask: <q>write a slideguide for the sign-up flow</q>. Other agents can read <code>skills/slideguide/SKILL.md</code> as plain instructions.</p>
   </section>

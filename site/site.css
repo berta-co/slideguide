@@ -88,6 +88,16 @@ section:not(.intro):not(.hero) { max-width: 46rem; margin: 0 0 4rem; }
 h2 { margin: 0 0 .75rem; font: 700 1.75rem/1.2 var(--serif); letter-spacing: -.015em; }
 section p { margin: 0 0 1rem; }
 :not(pre) > code { padding: .1em .35em; border-radius: 4px; background: #17202e12; font: .88em var(--mono); }
+.code { position: relative; margin: 1rem 0 1.25rem; }
+.code pre { margin: 0 !important; }
+.code pre code { background: none; }
+.code .copy {
+  position: absolute; top: .5rem; right: .5rem; padding: .25rem .6rem; border: 1px solid #fff3; border-radius: 5px;
+  background: var(--ink); color: #dfe6f2; font: 600 .78rem var(--sans); cursor: pointer; opacity: 0; transition: opacity .15s;
+}
+.code:hover .copy, .code .copy:focus-visible { opacity: 1; }
+.code .copy:hover { background: #2a3548; }
+@media (hover: none) { .code .copy { opacity: 1; } }
 section pre {
   margin: 1rem 0 1.25rem; padding: 1rem 1.15rem; overflow-x: auto; border-radius: 8px;
   background: var(--ink); color: #dfe6f2; font: .85rem/1.65 var(--mono);
