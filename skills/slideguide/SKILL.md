@@ -24,6 +24,7 @@ slideguide turns screenshots plus a `.yml` (or `.json`) file into an animated gu
 3. Read `schema.json` in the package (`@berta.co/slideguide/schema.json`) for the exact fields of each step: zoom, circle, arrow, type. Coordinates are fractions 0..1 of the image; times are milliseconds from when the slide appears.
 4. Preview with `bunx @berta.co/slideguide dev guide.yml` (needs Bun 1.2.21+). It reloads on every change, and errors name the field that is wrong.
 5. Fix every error before reporting the guide as done.
+6. To put the guide on a website: `bunx @berta.co/slideguide build guide.yml --out public/guide`, then add `<div data-slideguide="guide/guide.json" style="height: 560px"></div>` and `<script src="guide/slideguide.js" defer></script>` to the page.
 
 ## Taking screenshots and measuring positions
 

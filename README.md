@@ -44,6 +44,34 @@ bun src/cli.ts dev guide.yml
 
 See `docs/design.md` for where this is going.
 
+## Put a guide on your website
+
+`slideguide build` turns a guide into plain files for a web page. No framework or bundler is needed on your side.
+
+```sh
+slideguide build guide.yml --out public/guide     # --out defaults to slideguide-dist
+```
+
+It checks the guide, then writes into the folder:
+
+- `slideguide.js`: the player plus your `slideguide.config.*` (or the default one), as one script (about 400 KB, 100 KB gzipped, most of it zod).
+- `guide.json`: the validated guide, named after your file.
+- a copy of each local image the guide uses, keeping its path relative to the guide. `https://` images stay as they are.
+
+On the page, add an element with a height, and the script:
+
+```html
+<div data-slideguide="guide/guide.json" style="height: 560px"></div>
+<script src="guide/slideguide.js" defer></script>
+```
+
+Every `[data-slideguide]` element gets its own slideshow, so several guides can share one script (build each into the same folder).
+Images load from the folder the JSON is in. Add `data-play-when-visible` to hold the steps until the reader scrolls to it. The player brings no look of its own: style it
+with your site's CSS (the `.sg-*` classes below). Upload the folder anywhere that serves static files.
+
+From your own code, the script sets `window.slideguide = { mount, config }`, and `mount(element, guide, { base, config })` works as described under Replay.
+There is no React component or npm entry for the player yet: use the script.
+
 ## Steps
 
 A slide can have `steps`: things that happen on its screenshot once the slide is revealed (after its transition). They run in the

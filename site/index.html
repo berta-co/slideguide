@@ -128,6 +128,16 @@ bun add -d @berta.co/slideguide            # in a project: bunx slideguide dev g
   </section>
 
   <section>
+    <h2>Put it on your website</h2>
+    <p>One command turns a guide into static files: a script, the guide as JSON and its images. No framework or bundler needed.</p>
+<pre><code>bunx @berta.co/slideguide build guide.yml --out public/guide</code></pre>
+    <p>Then add an element with a height and the script to any page:</p>
+<pre><code>&lt;div data-slideguide="guide/guide.json" style="height: 560px"&gt;&lt;/div&gt;
+&lt;script src="guide/slideguide.js" defer&gt;&lt;/script&gt;</code></pre>
+    <p>Each such element gets its own slideshow, so one script serves any number of guides. Add <code>data-play-when-visible</code> to start a guide when the reader scrolls to it. Style it with your site's CSS, as above.</p>
+  </section>
+
+  <section>
     <h2>Let your coding agent write guides</h2>
     <p>The package ships a small agent skill that teaches a coding agent the guide format. For Claude Code, one command installs it:</p>
 <pre><code>bunx @berta.co/slideguide skill              # for all your projects (~/.claude/skills)
