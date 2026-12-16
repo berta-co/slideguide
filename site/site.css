@@ -70,7 +70,10 @@ h1 {
 .status { margin: 0; padding: .6rem 1.1rem; border-top: 1px solid #fff2; font: .8rem/1.5 var(--mono); color: #9fb0cb; white-space: pre-wrap; max-height: 9rem; overflow: auto; }
 .status[data-error] { color: #ff9c97; background: #d92b2622; }
 
-.demo { width: 100%; height: min(72vh, 660px); min-height: 420px; }
+/* The player covers its frame with the screenshot, so the frame takes the screenshot's shape (--ar, set by main.ts): nothing is
+   cut off on any screen. A tall image gets a narrower slideshow rather than a taller one. */
+.demo { --ar: 1.5; width: min(100%, max(14rem, min(72vh, 660px) - 6rem) * var(--ar)); margin-inline: auto; }
+.demo .sg-shot { flex: none; aspect-ratio: var(--ar); }
 /* the total size, as a sticker */
 .size {
   display: flex; flex-direction: column; align-items: center; text-align: center; gap: .2rem;
@@ -115,10 +118,12 @@ footer p { margin: 0 0 .25rem; }
 @media (max-width: 900px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
   .editor { order: 2; height: 24rem; min-height: 0; }
-  .demo { height: 60vh; }
 }
 @media (max-width: 600px) {
   body { font-size: 1rem; }
+  /* A small slideshow has no room for arrows over the image: they go to the bottom bar, beside the dots. */
+  .demo .sg-arrow { top: auto; bottom: .4rem; transform: none; width: 2rem; height: 2rem; }
+  .demo .sg-next { right: 2.75rem; }
   table.steps, .steps thead, .steps tbody, .steps tr, .steps th, .steps td { display: block; }
   .steps thead { position: absolute; left: -9999px; }
   .steps tr { padding: .6rem 0; border-bottom: 1px solid var(--line); }

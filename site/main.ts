@@ -29,13 +29,24 @@ function setup(root: HTMLElement) {
     status.toggleAttribute("data-error", error);
   };
 
-  function update(restart = false) {
+  let updates = 0;
+
+  async function update(restart = false) {
+    const mine = ++updates;
     const text = yaml.value;
     if (text === playing && !restart) return;
     try {
       const guide = validateGuide(parse(text), config);
       const missing = guide.slides.findIndex((s) => !/^https:\/\//.test(s.image) && !AVAILABLE.includes(s.image));
       if (missing >= 0) throw new Error(`slides.${missing}.image: "${guide.slides[missing]!.image}" is not here. Use ${AVAILABLE.join(", ")}, or an https:// URL`);
+      // The frame takes the shape of the first screenshot, so none of it is cut off. It has to be set before mounting:
+      // the camera steps measure the frame.
+      const image = guide.slides[0]!.image;
+      const probe = new Image();
+      probe.src = /^https:\/\//.test(image) ? image : "assets/" + encodeURI(image);
+      await probe.decode().catch(() => {}); // an image that does not load keeps the last shape
+      if (mine !== updates) return; // the text changed while it loaded
+      if (probe.naturalWidth) demo.style.setProperty("--ar", String(probe.naturalWidth / probe.naturalHeight));
       const at = restart ? 0 : Math.min(player?.index ?? 0, guide.slides.length - 1);
       player?.destroy();
       player = mount(demo, guide, { base: "assets/", config, start: at, playWhenVisible: "playWhenVisible" in root.dataset });
