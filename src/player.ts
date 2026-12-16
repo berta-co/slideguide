@@ -2,6 +2,7 @@ import css from "./player.css" with { type: "text" };
 import type { Config } from "./config.ts";
 import { planSteps } from "./plan.ts";
 import type { Guide } from "./schema.ts";
+import { showView, viewOf } from "./steps/camera.ts";
 
 export type Controller = { readonly index: number; go(i: number): void; next(): void; previous(): void; replay(): void; destroy(): void };
 
@@ -90,6 +91,7 @@ export function mount(
       if (!img.naturalWidth) return;
       stage.style.setProperty("--sg-ar", String(img.naturalWidth / img.naturalHeight));
       layer.setAttribute("viewBox", `0 0 ${img.naturalWidth} ${img.naturalHeight}`);
+      if (s.view && stage.parentElement!.clientWidth) showView(stage, viewOf(stage, s.view)); // the slide starts framed, with no move
     };
     img.addEventListener("load", fit);
     fit();
@@ -178,6 +180,8 @@ export function mount(
       fits[i]!(); // size the stage now: decode() can resolve before the load event has
       clearSteps(i);
       const state: Record<string, unknown> = {}; // shared by this slide's steps, in order
+      const start = guide.slides[i]!.view;
+      if (start && stages[i]!.parentElement!.clientWidth) state.view = viewOf(stages[i]!, start); // the camera's first move starts from it
       for (const { step, params, at, duration } of plan) {
         try {
           const out = step.render({

@@ -10,7 +10,7 @@ test("describes the fields an editor should offer", () => {
   const s = guideJsonSchema() as any;
   expect(Object.keys(s.properties)).toEqual(["title", "transition", "slides"]);
   expect(s.required).toEqual(["slides"]);
-  expect(Object.keys(s.properties.slides.items.properties)).toEqual(["image", "caption", "steps"]);
+  expect(Object.keys(s.properties.slides.items.properties)).toEqual(["image", "caption", "view", "steps"]);
 });
 
 test("a project's transitions and their params appear in its schema", () => {

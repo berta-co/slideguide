@@ -9,6 +9,13 @@ const MAX_ZOOM = 6;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const transform = ({ z, x, y }: View) => `translate(${x}%, ${y}%) scale(${z})`;
 
+/** The view that frames `box` (fractions of the image), the same as `zoom` does, but as a state to start from, not a move. */
+export const viewOf = (stage: HTMLElement, b: readonly [number, number, number, number]): View =>
+  viewAt({ stage }, b[0] + b[2] / 2, b[1] + b[3] / 2, zoomToFit({ stage }, b[2], b[3]));
+
+/** Puts the stage at `view` at once, with no animation. */
+export const showView = (stage: HTMLElement, view: View) => void (stage.style.transform = transform(view));
+
 /** The view a step left, for the next one to start from (the whole image, to begin with). */
 export const currentView = (ctx: Pick<StepContext, "state">): View => (ctx.state.view as View | undefined) ?? IDENTITY;
 
