@@ -9,9 +9,12 @@ const MAX_ZOOM = 6;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const transform = ({ z, x, y }: View) => `translate(${x}%, ${y}%) scale(${z})`;
 
-/** The view that frames `box` (fractions of the image), the same as `zoom` does, but as a state to start from, not a move. */
-export const viewOf = (stage: HTMLElement, b: readonly [number, number, number, number]): View =>
-  viewAt({ stage }, b[0] + b[2] / 2, b[1] + b[3] / 2, zoomToFit({ stage }, b[2], b[3]));
+/**
+ * The view a slide starts in, as a state, not a move: a box is framed the way `zoom` frames it; a point is centered at the
+ * image's own scale (zoom 1), which only shows something when the image overflows the frame.
+ */
+export const viewOf = (stage: HTMLElement, v: readonly number[]): View =>
+  v.length === 2 ? viewAt({ stage }, v[0]!, v[1]!, 1) : viewAt({ stage }, v[0]! + v[2]! / 2, v[1]! + v[3]! / 2, zoomToFit({ stage }, v[2]!, v[3]!));
 
 /** Puts the stage at `view` at once, with no animation. */
 export const showView = (stage: HTMLElement, view: View) => void (stage.style.transform = transform(view));

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Config } from "./config.ts";
 import { defaultConfig } from "./defaults.ts";
-import { box } from "./steps/params.ts";
+import { box, point } from "./steps/params.ts";
 
 /** An https:// URL, or a path with no scheme. */
 export const IMAGE_SOURCE = /^(https:\/\/\S|(?![a-zA-Z][a-zA-Z0-9+.-]*:))/;
@@ -14,7 +14,7 @@ const slideFields = {
     .regex(IMAGE_SOURCE, "Use a path relative to this file, or an https:// URL")
     .describe("The screenshot: a path relative to this file, or an https:// URL."),
   caption: z.string().optional().describe("Text shown under the screenshot. May contain <b> and <code>."),
-  view: box.optional().describe("Where the slide starts: [x, y, width, height], fractions (0..1) of the image. It appears already zoomed there, with no animation; steps carry on from it. Leave it out to start on the whole image."),
+  view: z.union([box, point]).optional().describe("Where the slide starts, with no animation (steps carry on from it). [x, y, width, height]: zoomed on that box. [x, y]: that point in the middle, at the image's own scale, which only shows something when the image is larger than the frame. Fractions (0..1) of the image. Leave it out to start on the whole image."),
 };
 export const Slide = z.object(slideFields);
 
@@ -24,7 +24,7 @@ export type TransitionRef = string | ({ type: string } & Record<string, unknown>
 /** A step in a slide: one key, the step's name, with its parameters: `{ ellipse: { box: [...] } }`. */
 export type StepRef = Record<string, unknown>;
 
-export type Slide = { image: string; caption?: string; view?: [number, number, number, number]; steps?: StepRef[] };
+export type Slide = { image: string; caption?: string; view?: [number, number, number, number] | [number, number]; steps?: StepRef[] };
 
 export type Guide = { title?: string; transition?: TransitionRef; slides: Slide[] };
 

@@ -25,10 +25,10 @@ transition: slide         # fade (default), slide, none; more from slideguide.co
 slides:
   - image: screenshot.png   # a path relative to this file, or an https:// URL
     caption: Click <b>Add</b>.
-    view: [0.2, 0.3, 0.5, 0.4]  # optional: start already zoomed on this box [x, y, width, height]
+    view: [0.2, 0.3, 0.5, 0.4]  # optional: start already zoomed on this box [x, y, width, height], or a point [x, y]
 ```
 
-`view` frames the slide from the first moment, with no animation, and later `zoom` and `pan` steps carry on from it. The box is fitted like `zoom` does (a little margin, never past the image); leave it out to start on the whole image.
+`view` frames the slide from the first moment, with no animation, and later `zoom` and `pan` steps carry on from it. The box is fitted like `zoom` does (a little margin, never past the image); a point `[x, y]` is centered at the image's own scale, which only shows something when the image is larger than the frame. Leave `view` out to start on the whole image.
 
 Editor autocomplete and validation: start the file with
 
