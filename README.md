@@ -2,6 +2,15 @@
 
 Turn screenshots and a small `.yml` (or `.json`) file into an animated, annotated guide.
 
+## Quickstart with your coding agent
+
+1. In your project, run `bunx @berta.co/slideguide skill --project` (a skill for Claude Code; point other agents at https://berta-co.github.io/slideguide/#guide).
+2. Ask: "Write a slideguide for signing up. The app runs at http://localhost:8080. Take the screenshots with a script, so we can retake them later."
+3. Watch it with `bunx @berta.co/slideguide dev guide.yml` and ask for changes.
+4. Ask the agent to add it to your page.
+
+## Install
+
 **Requires [Bun](https://bun.sh) (1.2.21 or later).** The package ships TypeScript source and its CLI uses Bun's YAML parser, file API and server.
 
 Run it without installing, install it globally, or add it to a project:
