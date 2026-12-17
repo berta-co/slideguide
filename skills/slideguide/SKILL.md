@@ -21,7 +21,7 @@ slideguide turns screenshots plus a `.yml` (or `.json`) file into an animated gu
        caption: Click <b>Sign up</b>.
    ```
 
-3. Read `schema.json` in the package (`@berta.co/slideguide/schema.json`) for the exact fields of each step: zoom, circle, arrow, type. Coordinates are fractions 0..1 of the image; times are milliseconds from when the slide appears.
+3. Read `schema.json` in the package (`@berta.co/slideguide/schema.json`) for the exact fields of each step: zoom, pan, ellipse, rectangle, highlight, underline, arrow, path, type, click, wait. Coordinates are fractions 0..1 of the image; times are milliseconds from when the slide appears.
 4. Preview with `bunx @berta.co/slideguide dev guide.yml` (needs Bun 1.2.21+). It reloads on every change, and errors name the field that is wrong.
 5. Fix every error before reporting the guide as done.
 6. To put the guide on a website: `bunx @berta.co/slideguide build guide.yml --out public/guide`, then add `<div data-slideguide="guide/guide.json" style="height: 560px"></div>` and `<script src="guide/slideguide.js" defer></script>` to the page.
@@ -48,6 +48,7 @@ Do not eyeball coordinates. Record the screens with a script, and have the scrip
 
 ## Rules
 
-- Keep captions short; HTML such as `<b>` is allowed.
+- Keep captions short; `<b>` and `<code>` are the only markup.
+- The full guide is at https://berta-co.github.io/slideguide/#guide.
 - Do not invent coordinates: measure them (see above).
 - Use real screenshots only. If one is missing, say so instead of guessing.
