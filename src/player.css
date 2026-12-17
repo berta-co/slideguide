@@ -33,4 +33,6 @@
 .sg-prev { left: 0; }
 .sg-next { right: 0; }
 .sg-replay { position: absolute; right: 0; bottom: 0; z-index: 1; }
-.sg-dots { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; justify-content: center; }
+/* The row of dots is as wide as the slideshow: only the dots take taps, so it does not block what a page puts under it. */
+.sg-dots { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; justify-content: center; pointer-events: none; }
+.sg-dot { pointer-events: auto; }
