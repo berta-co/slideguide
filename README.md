@@ -8,7 +8,7 @@ Turn screenshots and a small `.yml` (or `.json`) file into an animated, annotate
 
 ## Quickstart with your coding agent
 
-1. In your project, run `bunx @berta.co/slideguide skill --project` (a skill for Claude Code; point other agents at https://berta-co.github.io/slideguide/#guide).
+1. In your project, run `bunx @berta.co/slideguide@latest skill --project` (a skill for Claude Code; point other agents at https://berta-co.github.io/slideguide/#guide).
 2. Ask: "Write a slideguide for signing up. The app runs at http://localhost:8080. Take the screenshots with a script, so we can retake them later."
 3. Watch it with `bunx @berta.co/slideguide dev guide.yml` and ask for changes.
 4. Ask the agent to add it to your page.
@@ -204,8 +204,8 @@ for editor autocomplete: `# yaml-language-server: $schema=schema.json`. `slidegu
 `skills/slideguide/SKILL.md` teaches a coding agent to write and preview a guide. For Claude Code, one command installs it:
 
 ```sh
-bunx @berta.co/slideguide skill              # all your projects (~/.claude/skills)
-bunx @berta.co/slideguide skill --project    # this project only (.claude/skills)
+bunx @berta.co/slideguide@latest skill              # all your projects (~/.claude/skills)
+bunx @berta.co/slideguide@latest skill --project    # this project only (.claude/skills)
 ```
 
 `slideguide dev` and `build` keep an installed skill up to date: when their version is newer, they replace it and say so. A skill you edited is left as is, and they never install one where there was none. A skill installed by 0.0.6 or earlier updates this way only after you run the `skill` command once more.

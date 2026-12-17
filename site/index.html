@@ -103,7 +103,7 @@
     <h2>Quickstart with your coding agent</h2>
     <p>You need <a href="https://bun.sh">Bun</a> 1.2.21 or later, and a coding agent such as Claude Code.</p>
     <p><strong>1. Teach your agent slideguide.</strong> Run this in your project:</p>
-<pre><code class="language-sh">bunx @berta.co/slideguide skill --project</code></pre>
+<pre><code class="language-sh">bunx @berta.co/slideguide@latest skill --project</code></pre>
     <p>That installs a skill for Claude Code. With another agent, tell it to read <code>https://berta-co.github.io/slideguide/#guide</code>.</p>
     <p><strong>2. Ask for a guide.</strong> Say which flow, and where your app runs:</p>
 <pre><code class="language-sh">Write a slideguide for signing up. The app runs at http://localhost:8080.
@@ -139,8 +139,8 @@ Take the screenshots with a script, so we can retake them later.</code></pre>
 bun add -g @berta.co/slideguide            # or install: slideguide dev guide.yml
 bun add -d @berta.co/slideguide            # or in a project: bunx slideguide dev guide.yml</code></pre>
     <p>Claude Code users can install the agent skill. Other agents can read <code>skills/slideguide/SKILL.md</code> as plain instructions.</p>
-<pre><code class="language-sh">bunx @berta.co/slideguide skill              # all your projects (~/.claude/skills)
-bunx @berta.co/slideguide skill --project    # this project only (.claude/skills)</code></pre>
+<pre><code class="language-sh">bunx @berta.co/slideguide@latest skill              # all your projects (~/.claude/skills)
+bunx @berta.co/slideguide@latest skill --project    # this project only (.claude/skills)</code></pre>
     <p>The commands:</p>
     <table>
       <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
