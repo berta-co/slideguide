@@ -13,3 +13,7 @@ test("every rule of the default look has no specificity, so any rule of the page
   expect(selectors.length).toBeGreaterThan(8);
   for (const s of selectors) expect(s).toMatch(/^:where\(.*\)$/);
 });
+
+test("an image is never laid out larger than its own width", () => {
+  expect(css).toMatch(/\.sg-stage \{[^}]*width: min\(var\(--sg-w/);
+});

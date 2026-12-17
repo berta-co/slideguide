@@ -31,7 +31,7 @@
 /* the marks the steps draw */
 .sg-layer { color: #d92b26; }
 .sg-highlight { fill: #ffe14d; fill-opacity: .5; }
-.sg-click { stroke-width: 9px; }
+.sg-click { stroke-width: 18px; }
 .sg-type, .sg-type * { fill: #17202e; }
 .sg-type { font-family: system-ui, sans-serif; font-weight: 600; }
 

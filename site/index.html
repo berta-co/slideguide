@@ -197,7 +197,7 @@ slides:
         <tr><td><code>slides</code></td><td>Required. At least one slide, shown in order.</td></tr>
         <tr><td><code>slides[].image</code></td><td>Required. A path relative to the guide file, inside its folder, or an <code>https://</code> URL.</td></tr>
         <tr><td><code>slides[].caption</code></td><td>Optional. Text under the picture; also its alt text. Only <code>&lt;b&gt;</code> and <code>&lt;code&gt;</code> are markup.</td></tr>
-        <tr><td><code>slides[].view</code></td><td>Optional. Start zoomed, with no animation: a box <code>[x, y, width, height]</code>, or a point <code>[x, y]</code> to center without zooming.</td></tr>
+        <tr><td><code>slides[].view</code></td><td>Optional. Start zoomed, with no animation: a box <code>[x, y, width, height]</code>, or a point <code>[x, y]</code> to show at the image's full size.</td></tr>
         <tr><td><code>slides[].steps</code></td><td>Optional. What happens on the picture, in order.</td></tr>
       </tbody>
     </table>
@@ -210,7 +210,7 @@ slides:
     <table class="steps">
       <thead><tr><th scope="col">Step</th><th scope="col">Parameters</th><th scope="col">What it does</th><th scope="col">Time</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><code>zoom</code></th><td><code>box</code> (optional)</td><td>Zooms in on the box; without one, zooms back out. Earlier marks move with the image.</td><td>900 ms</td></tr>
+        <tr><th scope="row"><code>zoom</code></th><td><code>box</code> (optional)</td><td>Zooms in on the box, up to the image's full size; without one, zooms back out. Earlier marks move with the image.</td><td>900 ms</td></tr>
         <tr><th scope="row"><code>pan</code></th><td><code>to</code></td><td>Moves the view to a point, keeping the zoom. Zoom in first.</td><td>900 ms</td></tr>
         <tr><th scope="row"><code>ellipse</code></th><td><code>box</code></td><td>Draws an ellipse around the box.</td><td>800 ms</td></tr>
         <tr><th scope="row"><code>rectangle</code></th><td><code>box</code></td><td>Draws the outline of the box.</td><td>700 ms</td></tr>

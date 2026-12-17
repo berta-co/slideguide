@@ -5,7 +5,7 @@ const example = new URL("../example/", import.meta.url).pathname;
 const read = (f: string) => Bun.file(f).bytes();
 
 test("reads the size of AVIF, PNG, JPEG, GIF and WebP", async () => {
-  expect(imageSize(await read(example + "form-1.avif"))).toEqual([1024, 680]);
+  expect(imageSize(await read(example + "form-1.avif"))).toEqual([2048, 1360]);
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
   expect(imageSize(png)).toEqual([1, 1]);
   for (const format of ["jpeg", "webp"] as const) {

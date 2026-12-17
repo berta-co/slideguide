@@ -83,7 +83,7 @@ export function render(guide: RenderGuide, options: RenderOptions = {}): Node {
         // The stage is the screenshot's own box (it covers the frame, clipped), with the layer that steps draw on laid over it.
         h(
           "div",
-          { class: "sg-stage", style: width && height ? `--sg-ar:${width / height}` : undefined },
+          { class: "sg-stage", style: width && height ? `--sg-ar:${width / height};--sg-w:${width}px` : undefined },
           h("img", {
             // A remote image is used as it is; a path is resolved against `base` and cache-busted.
             src: /^https:\/\//.test(s.image) ? s.image : base + encodeURI(s.image) + bust,

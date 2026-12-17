@@ -10,7 +10,7 @@ const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content
 :where(body){margin:0;padding:1.5rem;background:#f4f5f7;color:#17202e;font-family:system-ui,sans-serif}
 :where(h1){margin:0 0 1rem;font-size:1.25rem;text-align:center}
 /* The frame takes the first screenshot's shape (--ar), so nothing is cropped, as large as the window allows. */
-:where(#guide){--w:min(960px,100vw - 3rem,(100vh - 13rem) * var(--ar,1.6));width:var(--w);height:calc(var(--w) / var(--ar,1.6) + 5.25rem);margin:0 auto}
+:where(#guide){--w:min(960px,var(--nw,960px),100vw - 3rem,(100vh - 13rem) * var(--ar,1.6));width:var(--w);height:calc(var(--w) / var(--ar,1.6) + 5.25rem);margin:0 auto}
 </style>
 <h1 id="t"></h1><div id="guide"></div>
 <script type="module">
@@ -26,7 +26,7 @@ async function render() {
   document.getElementById("t").textContent = d.guide.title ?? "";
   const first = new Image();
   first.src = new URL(d.guide.slides[0].image, location.origin + "/files/").href;
-  await first.decode().then(() => app.style.setProperty("--ar", first.naturalWidth / first.naturalHeight), () => {});
+  await first.decode().then(() => { app.style.setProperty("--ar", first.naturalWidth / first.naturalHeight); app.style.setProperty("--nw", first.naturalWidth + "px"); }, () => {});
   ctl = sg.mount(app, d.guide, { base: "/files/", bust: "?t=" + Date.now(), start: ctl?.index ?? 0, config: sg.config });
 }
 await render();

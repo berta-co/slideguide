@@ -13,7 +13,7 @@ The full guide, with more detail than this file: https://berta-co.github.io/slid
 
 If the user has no guide yet, or is trying slideguide, do not start by asking for the whole flow. Within a few minutes, show them one working slide:
 
-1. Take one screenshot of the screen they care about most (or use one they already have).
+1. Take one screenshot of the screen they care about most, at device scale factor 2 (or use a large one they already have).
 2. Write a `guide.yml` with that one slide and two steps: `zoom` on the main button or field, then `click` it.
 3. Start the preview and give them the URL.
 4. Only then ask what the full guide should cover, and grow it from there.
@@ -55,7 +55,7 @@ slides:
 | `slides` | Required, at least one, shown in order. |
 | `image` | Required. A path relative to the guide, inside its folder, or an `https://` URL. |
 | `caption` | Optional. Text under the picture, also its alt text. Only `<b>` and `<code>` are markup; other tags show as text. |
-| `view` | Optional. Where the slide starts, with no animation: a box `[x, y, width, height]` to zoom on, or a point `[x, y]` to center without zooming. |
+| `view` | Optional. Where the slide starts, with no animation: a box `[x, y, width, height]` to zoom on, or a point `[x, y]` to show at the image's full size. |
 | `steps` | Optional. What happens on the picture, in order. |
 
 A misspelled field in a slide is ignored without an error, so check the spelling. These are all the fields: there is no per-step timing or color (colors come from CSS).
@@ -66,7 +66,7 @@ Each step is one key with its parameters. Steps run in the order listed, each st
 
 | Step | Parameters | What it does | Time |
 |---|---|---|---|
-| `zoom` | `box` (optional) | Zooms in on the box; without one, zooms back out. Earlier marks move with the image. | 900 ms |
+| `zoom` | `box` (optional) | Zooms in on the box, up to the image's full size; without one, zooms back out. Earlier marks move with the image. | 900 ms |
 | `pan` | `to` | Moves the view to a point, keeping the zoom. Zoom in first. | 900 ms |
 | `ellipse` | `box` | Draws an ellipse around the box. | 800 ms |
 | `rectangle` | `box` | Draws the outline of the box. | 700 ms |
@@ -85,7 +85,8 @@ A typical slide: `zoom` in, mark or `type`, `click`, then `zoom: {}` to show the
 - Positions are always fractions of the **image**, not of the screen or the page element.
 - The image covers its frame (like CSS `object-fit: cover`, centered across and from the top), so when their shapes differ, part of the image is outside the view. That is fine and often wanted: a tall page or a wide dashboard can be toured with `view`, `zoom` and `pan`. Just make sure whatever a step points at is in view at that moment.
 - `zoom` with a `box` brings the whole box into view, with a margin, even if it has to show the image smaller than the frame covers. Marks do not move the view by themselves: `zoom`, `pan` or set `view` first.
-- Aim for the overview to show the screenshot scaled down and a zoom to show it at about its real size (1:1), not enlarged. So take screenshots with more pixels than they will be shown at; device scale factor 2 is a good default. If text is blurry when zoomed, the screenshot is too small. Mark widths are in image pixels, so wider images want wider strokes.
+- **A picture is never enlarged.** The most `zoom` can do is show one image pixel per CSS pixel, so every guide stays sharp. The overview shows the screenshot scaled down and zooming goes in toward that full size. A screenshot no larger than its frame cannot zoom at all. So **always take screenshots much larger than they will be shown**: device scale factor 2 (for example 1280x800 at 2 gives 2560x1600). If a zoom barely moves, the screenshot is too small: retake it, never upscale it.
+- Mark widths are in image pixels and grow with the image by default. Widths you set yourself in CSS need to be chosen for the image's size.
 
 ## Screenshots and positions
 
@@ -125,7 +126,7 @@ await browser.close();
 
 A point (for `click`, `pan`, `arrow`) is the middle of a box: `[x + width / 2, y + height / 2]`.
 
-- **One viewport size** for all screenshots of a guide.
+- **One viewport size** for all screenshots of a guide, at device scale factor 2 or more. Never resize them down before using them.
 - **Targets of one slide must fit on one screen.** If they do not, use a taller viewport or two slides.
 - **Show fields empty** before a `type` step, without placeholder text. slideguide draws the typing.
 - **Calm the page:** wait for data and fonts, and close cookie banners, chat widgets and toasts. Keep the theme and language the same throughout.

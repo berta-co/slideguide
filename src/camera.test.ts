@@ -1,12 +1,13 @@
 import { expect, test } from "bun:test";
-import { viewAt, zoomToFit } from "./steps/camera.ts";
+import { viewAt, viewOf, zoomToFit } from "./steps/camera.ts";
 
 /** Where the stylesheet puts the stage before any move: centered across the frame, from its top. */
 const rest = (stage: HTMLElement) => (stage.parentElement!.clientWidth - stage.offsetWidth) / 2;
 
-// The stage covers the frame: a 1500x1000 screenshot in a 600x1000 (phone-like) frame is 1500x1000 on the page.
-const stageIn = (fw: number, fh: number, sw: number, sh: number) =>
-  ({ offsetWidth: sw, offsetHeight: sh, parentElement: { clientWidth: fw, clientHeight: fh } }) as unknown as HTMLElement;
+// The stage covers the frame: a large screenshot in a 600x1000 (phone-like) frame is 1500x1000 on the page. `natural` is the
+// width of the image file itself.
+const stageIn = (fw: number, fh: number, sw: number, sh: number, natural = 6000) =>
+  ({ offsetWidth: sw, offsetHeight: sh, parentElement: { clientWidth: fw, clientHeight: fh }, querySelector: () => ({ naturalWidth: natural }) }) as unknown as HTMLElement;
 
 /** Where a box of the image lands in the frame, in pixels, after zooming on it. */
 function zoomed(stage: HTMLElement, [x, y, w, h]: [number, number, number, number]) {
@@ -45,4 +46,14 @@ test("a box that fits keeps the image covering the frame", () => {
 test("a move that stays at zoom 1 keeps a wider image centered, from its top", () => {
   const stage = stageIn(600, 1000, 1500, 1000);
   expect(viewAt({ stage }, 0.5, 0, 1)).toEqual({ z: 1, x: 0, y: 0 });
+});
+
+test("zoom stops at the image's own size: it is never enlarged", () => {
+  const stage = stageIn(600, 1000, 1500, 1000, 3000); // shown at half its size at rest
+  expect(zoomed(stage, [0.4, 0.4, 0.05, 0.05]).z).toBeCloseTo(2);
+  expect(zoomed(stageIn(600, 1000, 1500, 1000, 1500), [0.4, 0.4, 0.05, 0.05]).z).toBe(1); // already at full size
+});
+
+test("a view on a point is at the image's own size", () => {
+  expect(viewOf(stageIn(600, 1000, 1500, 1000, 3000), [0.5, 0.5]).z).toBeCloseTo(2);
 });

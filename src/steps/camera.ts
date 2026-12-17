@@ -4,17 +4,22 @@ import { EASE_VIEW } from "./svg.ts";
 /** Where the stage is: the zoom, and its offset as a percentage of the stage's own size. */
 export type View = { z: number; x: number; y: number };
 const IDENTITY: View = { z: 1, x: 0, y: 0 };
-const MAX_ZOOM = 6;
+
+/** The zoom at which one pixel of the image is one CSS pixel: as far in as the camera goes, so a picture is never enlarged. */
+function nativeZoom(stage: HTMLElement): number {
+  const natural = stage.querySelector("img")?.naturalWidth;
+  return natural ? Math.max(1, natural / stage.offsetWidth) : 1;
+}
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const transform = ({ z, x, y }: View) => `translate(${x}%, ${y}%) scale(${z})`;
 
 /**
  * The view a slide starts in, as a state, not a move: a box is framed the way `zoom` frames it; a point is centered at the
- * image's own scale (zoom 1), which only shows something when the image overflows the frame.
+ * image's own size.
  */
 export const viewOf = (stage: HTMLElement, v: readonly number[]): View =>
-  v.length === 2 ? viewAt({ stage }, v[0]!, v[1]!, 1) : viewAt({ stage }, v[0]! + v[2]! / 2, v[1]! + v[3]! / 2, zoomToFit({ stage }, v[2]!, v[3]!));
+  v.length === 2 ? viewAt({ stage }, v[0]!, v[1]!, Infinity) : viewAt({ stage }, v[0]! + v[2]! / 2, v[1]! + v[3]! / 2, zoomToFit({ stage }, v[2]!, v[3]!));
 
 /** Puts the stage at `view` at once, with no animation. */
 export const showView = (stage: HTMLElement, view: View) => void (stage.style.transform = transform(view));
@@ -24,14 +29,14 @@ export const currentView = (ctx: Pick<StepContext, "state">): View => (ctx.state
 
 /**
  * The view that puts the point (cx, cy), fractions of the image, in the middle of the frame at zoom `z`, never showing past the image.
- * Zoom 1 is the image covering the frame. Below that, down to the whole image being visible, the axis that no longer fills the
+ * Zoom 1 is the image at rest (covering the frame, unless it is too small to). Below that, down to the whole image being visible, the axis that no longer fills the
  * frame is centered.
  */
 export function viewAt(ctx: Pick<StepContext, "stage">, cx: number, cy: number, z: number): View {
   const frame = ctx.stage.parentElement!;
   const [fw, fh, sw, sh] = [frame.clientWidth, frame.clientHeight, ctx.stage.offsetWidth, ctx.stage.offsetHeight];
   const rest = (fw - sw) / 2; // the stylesheet centers the stage across the frame; a move is measured from there
-  z = clamp(z, Math.min(1, fw / sw, fh / sh), MAX_ZOOM);
+  z = clamp(z, Math.min(1, fw / sw, fh / sh), nativeZoom(ctx.stage));
   const offset = (c: number, frameSize: number, size: number) => (size * z < frameSize ? (frameSize - size * z) / 2 : clamp(frameSize / 2 - c * size * z, frameSize - size * z, 0));
   return { z, x: ((offset(cx, fw, sw) - rest) / sw) * 100, y: (offset(cy, fh, sh) / sh) * 100 };
 }

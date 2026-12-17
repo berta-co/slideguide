@@ -106,6 +106,7 @@ export function attach(root: Element, options: AttachOptions = {}): Controller {
     const fit = () => {
       if (!img.naturalWidth) return;
       stage.style.setProperty("--sg-ar", String(img.naturalWidth / img.naturalHeight));
+      stage.style.setProperty("--sg-w", `${img.naturalWidth}px`);
       layers[i]!.setAttribute("viewBox", `0 0 ${img.naturalWidth} ${img.naturalHeight}`);
       if (view && stage.parentElement!.clientWidth) showView(stage, viewOf(stage, view)); // the slide starts framed, with no move
     };

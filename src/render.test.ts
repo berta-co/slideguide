@@ -43,7 +43,7 @@ test("image paths are resolved against base, URLs are left alone, and known size
   expect(a!.attrs).toMatchObject({ src: "/g/a%20b.png", loading: "lazy" });
   expect(a!.attrs.width).toBeUndefined();
   expect(b!.attrs).toMatchObject({ src: "https://example.com/b.png", width: 800, height: 400 });
-  expect(toHtml(guide)).toContain('style="--sg-ar:2"');
+  expect(toHtml(guide)).toContain('style="--sg-ar:2;--sg-w:800px"');
 });
 
 test("labels can be replaced", () => {

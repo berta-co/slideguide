@@ -12,7 +12,7 @@ test("the server's HTML has the captions, alt text, image sizes and stylesheet b
   const html = await (await fetch(server.url)).text();
   expect(html).toContain('<link rel="stylesheet" href="/slideguide.css">');
   expect(html).toContain("<slide-guide ");
-  expect(html).toMatch(/<img src="\/guide\/form-1\.avif" alt="[^"<]+" width="1024" height="680"/);
+  expect(html).toMatch(/<img src="\/guide\/form-1\.avif" alt="[^"<]+" width="2048" height="1360"/);
   expect(html).toContain('class="sg-caption"');
 });
 
