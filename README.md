@@ -206,6 +206,8 @@ bunx @berta.co/slideguide skill              # all your projects (~/.claude/skil
 bunx @berta.co/slideguide skill --project    # this project only (.claude/skills)
 ```
 
+`slideguide dev` and `build` keep an installed skill up to date: when their version is newer, they replace it and say so. A skill you edited is left as is, and they never install one where there was none. A skill installed by 0.0.6 or earlier updates this way only after you run the `skill` command once more.
+
 Other agents can read the file as plain instructions.
 
 ## License

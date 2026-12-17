@@ -1,12 +1,14 @@
 #!/usr/bin/env bun
-import { cp, mkdir } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { build } from "./build.ts";
 import { dev } from "./dev.ts";
 import { writeGuideSchema } from "./json-schema.ts";
+import { installSkill, refreshSkills } from "./skill-install.ts";
 
 const [command, file] = process.argv.slice(2);
+// A skill installed earlier follows the CLI's version: the two commands its instructions use bring it up to date.
+if ((command === "dev" || command === "build") && file) for (const message of await refreshSkills([process.cwd(), homedir()])) console.log(message);
 if (command === "dev" && file) {
   const server = dev(file, Number(process.env.PORT) || 3000);
   console.log(`Preview: ${server.url}`);
@@ -29,8 +31,7 @@ if (command === "dev" && file) {
 } else if (command === "skill") {
   // Installs the agent skill (skills/slideguide) for Claude Code: all projects by default, or this project with --project.
   const target = join(file === "--project" ? join(process.cwd(), ".claude") : join(homedir(), ".claude"), "skills", "slideguide");
-  await mkdir(dirname(target), { recursive: true });
-  await cp(new URL("../skills/slideguide", import.meta.url).pathname, target, { recursive: true });
+  await installSkill(target);
   console.log(`Installed the slideguide skill in ${target}
 
 Next:
