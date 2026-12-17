@@ -31,7 +31,12 @@ if (command === "dev" && file) {
   const target = join(file === "--project" ? join(process.cwd(), ".claude") : join(homedir(), ".claude"), "skills", "slideguide");
   await mkdir(dirname(target), { recursive: true });
   await cp(new URL("../skills/slideguide", import.meta.url).pathname, target, { recursive: true });
-  console.log(`Installed the slideguide skill in ${target}`);
+  console.log(`Installed the slideguide skill in ${target}
+
+Next:
+  1. Start Claude Code ${file === "--project" ? "in this folder" : "in your project"} (restart it if it is already running).
+  2. Ask: "Show me a first slideguide of my app at http://localhost:8080" (use your app's address, or give it a screenshot).
+  3. Open the preview link it gives you, then say what to change or which other screens to add.`);
 } else {
   console.error("Usage: slideguide dev <guide.yml|guide.json>\n       slideguide build <guide.yml|guide.json>... [--out <folder>]\n       slideguide schema <guide.yml|guide.json>\n       slideguide skill [--project]");
   process.exit(1);
