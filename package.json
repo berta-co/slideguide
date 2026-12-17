@@ -1,6 +1,6 @@
 {
   "name": "@berta.co/slideguide",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "description": "Annotated screenshot guides from a .yml or .json file.",
   "keywords": [
     "screenshots",
