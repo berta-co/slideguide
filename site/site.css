@@ -26,7 +26,7 @@ a:hover { color: var(--marker); }
 :focus-visible { outline: 3px solid var(--marker); outline-offset: 3px; border-radius: 2px; }
 
 .top, main, footer { width: min(1200px, 100% - 3rem); margin-inline: auto; }
-.top { display: flex; justify-content: space-between; align-items: baseline; padding: 1.5rem 0; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem 1rem; padding: 1.5rem 0; }
 .wordmark { font: 700 1.25rem var(--serif); text-decoration: none; letter-spacing: -.01em; }
 .top nav { display: flex; gap: 1.5rem; }
 .top nav a { text-decoration: none; }
@@ -139,5 +139,8 @@ footer p { margin: 0 0 .25rem; }
 section li { margin: 0 0 .35rem; }
 td code { overflow-wrap: anywhere; }
 
+.star img { display: block; width: auto; height: 20px; }
+.top nav .star { align-self: center; }
+p .star { display: inline-block; }
 .trusted { display: inline-flex; align-items: center; gap: .75rem; font: 700 1.5rem var(--serif); color: inherit; text-decoration: none; }
 .trusted:hover span { text-decoration: underline; }

@@ -1,5 +1,9 @@
 # slideguide
 
+[![GitHub stars](https://img.shields.io/github/stars/berta-co/slideguide?style=social)](https://github.com/berta-co/slideguide)
+
+If slideguide is useful to you, please [star it on GitHub](https://github.com/berta-co/slideguide). It helps others find it.
+
 Turn screenshots and a small `.yml` (or `.json`) file into an animated, annotated guide.
 
 ## Quickstart with your coding agent
