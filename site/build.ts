@@ -77,7 +77,7 @@ html = html.replace(/<pre><code class="language-(\w+)">([\s\S]*?)<\/code><\/pre>
   const id = `code-${++blocks}`;
   // Shiki's own <pre> carries a background and fonts; the page's CSS decides those, so only its colored tokens are kept.
   const tokens = highlighter.codeToHtml(unescape(code), { lang, theme: "github-dark" }).match(/<code>([\s\S]*)<\/code>/)![1]!;
-  return `<div class="code"><pre><code id="${id}">${tokens}</code></pre><button type="button" class="copy" data-copy="#${id}" aria-label="Copy code">Copy</button></div>`;
+  return `<div class="code" data-lang="${lang}"><pre><code id="${id}">${tokens}</code></pre><button type="button" class="copy" data-copy="#${id}" aria-label="Copy code">Copy</button></div>`;
 });
 await Bun.write(join(dist, "index.html"), html);
 await copyFile(join(root, "site/site.css"), join(dist, "site.css"));

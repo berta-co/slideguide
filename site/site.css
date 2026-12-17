@@ -90,6 +90,7 @@ h1 {
 section:not(.intro):not(.hero) { max-width: 46rem; margin: 0 0 4rem; }
 h2 { margin: 0 0 .75rem; font: 700 1.75rem/1.2 var(--serif); letter-spacing: -.015em; }
 section p { margin: 0 0 1rem; }
+section.why:not(.hero) { max-width: none; }
 :not(pre) > code { padding: .1em .35em; border-radius: 4px; background: #17202e12; font: .88em var(--mono); }
 .code { position: relative; margin: 1rem 0 1.25rem; }
 .code pre { margin: 0 !important; }
@@ -120,7 +121,6 @@ footer p { margin: 0 0 .25rem; }
   .editor { order: 2; height: 24rem; min-height: 0; }
 }
 @media (max-width: 600px) {
-  .reason { grid-template-columns: 3rem minmax(0, 1fr); gap: 1rem; align-items: start; } .reason img { width: 3rem; height: 3rem; }
   body { font-size: 1rem; }
   /* A small slideshow has no room for arrows over the image: they go to the bottom bar, beside the dots. */
   .demo .sg-arrow { top: auto; bottom: .4rem; transform: none; width: 2rem; height: 2rem; }
@@ -133,11 +133,12 @@ footer p { margin: 0 0 .25rem; }
 }
 
 /* The reasons, each beside its icon (Fluent Emoji, MIT), and the star banner. */
-.reason { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1.5rem; align-items: center; margin: 2rem 0; }
+.reasons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 2rem 3rem; margin: 1.5rem 0; }
+.reason { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1.5rem; align-items: center; }
 .reason img { width: 4.5rem; height: 4.5rem; }
 .reason h3 { margin: 0 0 .25rem; font: 700 1.25rem var(--serif); }
 .reason p { margin: 0; }
-.starcta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; margin-top: 2rem; padding: 1.75rem 2rem; background: var(--highlighter); border: 3px solid var(--ink); border-radius: 14px; }
+.starcta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; padding: 1.75rem 2rem; background: var(--highlighter); border: 3px solid var(--ink); border-radius: 14px; }
 .starcta p { margin: 0; font-size: 1.05rem; }
 .starcta strong { display: block; font: 700 1.75rem/1.25 var(--serif); }
 .starcta a { display: inline-flex; align-items: center; gap: .6rem; padding: .9rem 1.6rem; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
@@ -153,3 +154,26 @@ td code { overflow-wrap: anywhere; }
 .top nav .star { align-self: center; }
 .trusted { display: inline-flex; align-items: center; gap: .75rem; font: 700 1.5rem var(--serif); color: inherit; text-decoration: none; }
 .trusted:hover span { text-decoration: underline; }
+
+/* Last, so these win over the rules above. */
+@media (max-width: 600px) {
+  .reason { grid-template-columns: 3rem minmax(0, 1fr); gap: 1rem; align-items: start; }
+  .reason img { width: 3rem; height: 3rem; }
+  .starcta { padding: 1.5rem; }
+  .starcta a { flex: 1; justify-content: center; }
+  .install code { white-space: normal; overflow-wrap: anywhere; }
+  .install button { min-width: 0; }
+}
+@media (hover: none) { .code pre { padding-top: 2.75rem; } }
+/* Commands wrap, so they can be read whole; other code scrolls, to keep its indentation. */
+.code[data-lang="sh"] pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .install code { font-size: .8rem; } }
+@media (max-width: 360px) {
+  .editor-bar { padding-inline: .35rem; }
+  .editor-bar .tab { padding-inline: .4rem; }
+  .editor-bar .reset { padding-inline: .45rem; }
+  .starcta { padding-inline: 1rem; }
+  .starcta a { padding-inline: 1rem; font-size: 1rem; white-space: nowrap; }
+}
+.editor-bar { flex-wrap: wrap; gap: .25rem; }
+.editor-bar .reset { margin-left: auto; }
