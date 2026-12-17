@@ -61,3 +61,26 @@ test("the script has no zod in it: the guide was validated at build time", async
   expect(script.length).toBeLessThan(60_000); // it was about 400 KB with zod
   await rm(src, { recursive: true });
 });
+
+test("writes a stylesheet to link: the player's layout and the CSS of the config's transitions", async () => {
+  const src = await folder({
+    "g.yml": "slides:\n  - image: a.png\n",
+    "a.png": "x",
+    "slideguide.config.ts": `export default { transitions: [{ name: "x", css: ".sg-from-config { color: red }" }] };`,
+  });
+  await build([join(src, "g.yml")], join(src, "out"));
+  const css = await Bun.file(join(src, "out/slideguide.css")).text();
+  expect(css).toContain(".sg-viewport");
+  expect(css).toContain(".sg-from-config");
+  await rm(src, { recursive: true });
+});
+
+test("the built JSON has the size of each local image", async () => {
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+  const src = await folder({ "g.yml": "slides:\n  - image: a.png\n  - image: https://example.com/b.png\n" });
+  await Bun.write(join(src, "a.png"), Buffer.from(png, "base64"));
+  await build([join(src, "g.yml")], join(src, "out"));
+  const { slides } = await Bun.file(join(src, "out/g.json")).json();
+  expect(slides.map((s: { size?: number[] }) => s.size)).toEqual([[1, 1], undefined]);
+  await rm(src, { recursive: true });
+});

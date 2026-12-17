@@ -3,6 +3,8 @@
    .sg (--sg-duration, data-transition) .sg-viewport .sg-slide .sg-current .sg-leaving .sg-before .sg-after .sg-shot .sg-stage .sg-layer
    (marks, by step:) .sg-ellipse .sg-rectangle .sg-highlight .sg-underline .sg-arrow-shaft .sg-arrow-head .sg-path .sg-type .sg-click .sg-click-dot
    .sg-caption .sg-n .sg-arrow .sg-prev .sg-next[data-attention] .sg-replay .sg-dots .sg-dot[aria-current] */
+/* The element around server-rendered markup: as large as what it is in, like .sg itself. */
+:where(slide-guide) { display: block; width: 100%; height: 100%; }
 .sg, .sg * { box-sizing: border-box; }
 .sg { position: relative; width: 100%; height: 100%; }
 .sg-viewport { width: 100%; height: 100%; overflow: hidden; overflow: clip; }

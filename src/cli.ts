@@ -25,7 +25,7 @@ if (command === "dev" && file) {
   const files = args.filter((a, i) => a !== "--out" && (at < 0 || i !== at + 1));
   const r = await build(files, out);
   const tags = r.guides.map((g) => `  <div data-slideguide="${g.guide}"></div>`).join("\n");
-  console.log(`Built ${r.guides.map((g) => g.guide).join(", ")} and ${r.script} in ${out}\n\nOn your page:\n${tags}\n  <script src="${r.script}" defer></script>`);
+  console.log(`Built ${r.guides.map((g) => g.guide).join(", ")} and ${r.script} in ${out}\n\nOn your page:\n${tags}\n  <script src="${r.script}" defer></script>\n\nRendering on the server with toHtml() instead? Link slideguide.css and keep the script.`);
 } else if (command === "skill") {
   // Installs the agent skill (skills/slideguide) for Claude Code: all projects by default, or this project with --project.
   const target = join(file === "--project" ? join(process.cwd(), ".claude") : join(homedir(), ".claude"), "skills", "slideguide");

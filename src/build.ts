@@ -1,5 +1,6 @@
 import { copyFile, mkdir } from "node:fs/promises";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
+import { imageSize } from "./image-size.ts";
 import { findConfig, loadConfig } from "./load-config.ts";
 import { loadGuide } from "./load.ts";
 
@@ -21,8 +22,8 @@ const withoutZod: Bun.BunPlugin = {
 const srcDir = new URL(".", import.meta.url).pathname;
 
 /**
- * Builds guides for a web page into `out`: `slideguide.js` (the player plus the guides' config), and for each guide `<name>.json`
- * (the validated guide) with a copy of each local image it uses in the folder `<name>/`, so guides never overwrite each other's images.
+ * Builds guides for a web page into `out`: `slideguide.js` (the player plus the guides' config), `slideguide.css` (to link from a
+ * page with server-rendered guides), and for each guide `<name>.json` (the validated guide, with the size of each local image) with a copy of each local image it uses in the folder `<name>/`, so guides never overwrite each other's images.
  * All the guides must use the same `slideguide.config.*` (or none). A page then needs `<div data-slideguide="<name>.json"></div>` and
  * `<script src="slideguide.js" defer></script>`.
  */
@@ -41,7 +42,7 @@ export async function build(files: string[], out: string): Promise<{ script: str
   if (other > 0) {
     throw new Error(`${files[0]} and ${files[other]} use different configs (${config ?? "the default"} and ${configs[other] ?? "the default"}): build them separately into different folders`);
   }
-  await loadConfig(dirname(paths[0]!)); // fail with a clear message before bundling a config that does not load
+  const { transitions = [] } = await loadConfig(dirname(paths[0]!)); // fail with a clear message before bundling a config that does not load
   const guides = await Promise.all(paths.map((p) => loadGuide(p)));
 
   await mkdir(outDir, { recursive: true });
@@ -49,6 +50,7 @@ export async function build(files: string[], out: string): Promise<{ script: str
   for (const [i, guide] of guides.entries()) {
     const root = dirname(paths[i]!);
     const images = [...new Set(guide.slides.map((s) => s.image).filter((img) => !/^https:\/\//.test(img)))];
+    const sizes = new Map<string, [number, number] | undefined>();
     for (const image of images) {
       const from = resolve(root, image);
       if (!from.startsWith(root + sep)) throw new Error(`${image}: an image must be inside the guide's folder`);
@@ -56,9 +58,10 @@ export async function build(files: string[], out: string): Promise<{ script: str
       const to = join(outDir, names[i]!, relative(root, from));
       await mkdir(dirname(to), { recursive: true });
       await copyFile(from, to);
+      sizes.set(image, imageSize(await Bun.file(from).bytes()));
     }
     // The JSON sits next to the folder of its images, so the player finds them from there.
-    const json = { ...guide, slides: guide.slides.map((s) => (/^https:\/\//.test(s.image) ? s : { ...s, image: `${names[i]}/${s.image}` })) };
+    const json = { ...guide, slides: guide.slides.map((s) => (/^https:\/\//.test(s.image) ? s : { ...s, image: `${names[i]}/${s.image}`, size: sizes.get(s.image) })) };
     await Bun.write(join(outDir, names[i] + ".json"), JSON.stringify(json));
     built.push({ guide: names[i] + ".json", images });
   }
@@ -67,5 +70,7 @@ export async function build(files: string[], out: string): Promise<{ script: str
   const bundle = await Bun.build({ entrypoints: ["slideguide-entry.ts"], files: { "slideguide-entry.ts": entry }, target: "browser", format: "iife", minify: true, plugins: [withoutZod] });
   if (!bundle.success) throw new Error(bundle.logs.join("\n"));
   await Bun.write(join(outDir, "slideguide.js"), bundle.outputs[0]!);
+  const css = [await Bun.file(srcDir + "player.css").text(), ...transitions.flatMap((t) => (t.css ? [t.css] : []))];
+  await Bun.write(join(outDir, "slideguide.css"), css.join("\n"));
   return { script: "slideguide.js", guides: built };
 }

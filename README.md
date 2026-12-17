@@ -58,7 +58,7 @@ slideguide build signup.yml billing.yml --out public/guides   # several guides, 
 
 It checks each guide, then writes into the folder:
 
-- `slideguide.js`: the player plus your `slideguide.config.*` (or the default one), as one script (about 18 KB, 7 KB gzipped: zod stays out of it, since `build` has already validated the guides; a config's own code must not call `.parse()` in the browser).
+- `slideguide.js`: the player plus your `slideguide.config.*` (or the default one), as one script (about 22 KB, 9 KB gzipped: zod stays out of it, since `build` has already validated the guides; a config's own code must not call `.parse()` in the browser).
 - `<name>.json` for each guide, named after its file.
 - a copy of each local image a guide uses, in a folder named after the guide (`signup/shots/1.png`), so two guides with an image of the same name never overwrite each other. `https://` images stay as they are.
 
@@ -76,7 +76,30 @@ Images load from the folder the JSON is in. Add `data-play-when-visible` to hold
 with your site's CSS (the `.sg-*` classes below). Upload the folder anywhere that serves static files.
 
 From your own code, the script sets `window.slideguide = { mount, config }`, and `mount(element, guide, { base, config })` works as described under Replay.
-There is no React component or npm entry for the player yet: use the script.
+There is no React component yet. The package's `/render`, `/player` and `/element` entries are TypeScript sources for Bun; elsewhere, use the script.
+
+### Rendering on the server
+
+With `mount`, the slideshow is built in the browser. To have it (captions and alt text included) in your server's HTML, use `toHtml`, which
+needs no DOM. Build the guide as above for the script, the stylesheet and the images, then:
+
+```ts
+import { toHtml } from "@berta.co/slideguide/render";
+
+const guide = await Bun.file("public/guide/guide.json").json(); // the built JSON: it has each image's size
+const html = `<link rel="stylesheet" href="/guide/slideguide.css">
+<div style="height: 560px">${toHtml(guide, { base: "/guide/" })}</div>
+<script src="/guide/slideguide.js" defer></script>`;
+```
+
+- `toHtml` wraps the markup in `<slide-guide>`, which adds the behavior when the script loads and removes it when the element is removed.
+  The slideshow starts once it is near the screen. It does not validate: pass it a built JSON or the result of `loadGuide`.
+- Link `slideguide.css`: with server HTML the script does not style the page for you.
+- Options: `base`, `start`, `playWhenVisible`, and `labels` (`guide`, `previous`, `next`, `replay`, `slide(number, total)`, `dot(number)`).
+- Captions may use `<b>` and `<code>`; other markup is shown as text.
+
+`bun example/plain/server.ts` runs a working example. In the browser, `attach(element, { config })` (from `@berta.co/slideguide/player`, or
+`window.slideguide.attach`) does what `<slide-guide>` does for markup you place yourself, and returns the same controller as `mount`.
 
 ## Steps
 

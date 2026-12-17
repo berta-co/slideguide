@@ -1,10 +1,12 @@
 import type { Config } from "./config.ts";
-import { mount } from "./player.ts";
+import { defineSlideGuide } from "./define-element.ts";
+import { attach, mount, type AttachOptions } from "./player.ts";
 import type { Guide } from "./schema.ts";
 
 /**
  * The browser side of `slideguide build`: mounts a slideshow into every `<div data-slideguide="guide.json">` on the page.
  * Images are fetched from the folder the guide's JSON is in. `data-play-when-visible` holds the steps until the reader scrolls to it.
+ * It also registers `<slide-guide>`, which adds the behavior to server-rendered guides (`toHtml`).
  */
 export function embed(config: Config) {
   async function run(root: HTMLElement) {
@@ -21,5 +23,6 @@ export function embed(config: Config) {
   const all = () => document.querySelectorAll<HTMLElement>("[data-slideguide]").forEach((root) => void run(root));
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", all);
   else all();
-  return { mount, config };
+  defineSlideGuide(config);
+  return { mount, attach: (root: Element, options?: AttachOptions) => attach(root, { config, ...options }), config };
 }

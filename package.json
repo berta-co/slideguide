@@ -28,6 +28,10 @@
     "slideguide": "src/cli.ts"
   },
   "exports": {
+    "./render": "./src/render.ts",
+    "./player": "./src/player.ts",
+    "./element": "./src/element.ts",
+    "./slideguide.css": "./src/player.css",
     "./schema": "./src/schema.ts",
     "./schema.json": "./schema.json",
     "./config": "./src/config.ts",
