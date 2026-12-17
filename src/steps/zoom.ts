@@ -10,6 +10,6 @@ export const zoom = defineStep({
   duration: 900,
   render(ctx) {
     const b = ctx.params.box;
-    return moveCamera(ctx, b ? viewAt(ctx, b[0] + b[2] / 2, b[1] + b[3] / 2, zoomToFit(ctx, b[2], b[3])) : viewAt(ctx, 0, 0, 1));
+    return moveCamera(ctx, b ? viewAt(ctx, b[0] + b[2] / 2, b[1] + b[3] / 2, zoomToFit(ctx, b[2], b[3])) : viewAt(ctx, 0.5, 0, 1));
   },
 });

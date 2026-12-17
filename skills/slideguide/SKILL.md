@@ -83,7 +83,7 @@ A typical slide: `zoom` in, mark or `type`, `click`, then `zoom: {}` to show the
 ## The picture and the view
 
 - Positions are always fractions of the **image**, not of the screen or the page element.
-- The image covers its frame (like CSS `object-fit: cover`, anchored top-left), so when their shapes differ, part of the image is outside the view. That is fine and often wanted: a tall page or a wide dashboard can be toured with `view`, `zoom` and `pan`. Just make sure whatever a step points at is in view at that moment.
+- The image covers its frame (like CSS `object-fit: cover`, centered across and from the top), so when their shapes differ, part of the image is outside the view. That is fine and often wanted: a tall page or a wide dashboard can be toured with `view`, `zoom` and `pan`. Just make sure whatever a step points at is in view at that moment.
 - `zoom` with a `box` brings the whole box into view, with a margin, even if it has to show the image smaller than the frame covers. Marks do not move the view by themselves: `zoom`, `pan` or set `view` first.
 - Aim for the overview to show the screenshot scaled down and a zoom to show it at about its real size (1:1), not enlarged. So take screenshots with more pixels than they will be shown at; device scale factor 2 is a good default. If text is blurry when zoomed, the screenshot is too small. Mark widths are in image pixels, so wider images want wider strokes.
 
@@ -167,17 +167,20 @@ Options: `base`, `start`, `playWhenVisible`, `labels` (to translate the controls
 
 ## Looks
 
-slideguide only lays things out. Style it with CSS: `style.css` next to the guide in the preview, the site's stylesheet when published. Ask for, or match, the product's colors and font.
+A guide has a clean default look. Make it match the product: read the app's stylesheet or design tokens (or take the colors from the screenshots) and write `style.css` next to the guide. Do this for the first slide you show, not at the end.
 
 ```css
-.sg-layer     { color: #e5322d; }              /* all marks */
-.sg-ellipse   { stroke-width: 6px; }           /* in image pixels */
-.sg-highlight { fill: #ffe14d; fill-opacity: .45; }
-.sg-type      { font-family: system-ui; }
-.sg           { --sg-duration: .6s; }          /* transition time */
+.sg {
+  --sg-accent: #0b57d0;         /* the app's primary color: marks, step number, current dot */
+  --sg-font: Inter, sans-serif; /* captions and typed text; the page must load it */
+  --sg-radius: 8px;             /* corners */
+  --sg-type-color: #17202e;     /* typed text: the color of the app's input text */
+  --sg-surface: #fff;           /* caption background */
+  --sg-ink: #17202e;            /* caption text */
+}
 ```
 
-Other hooks: `.sg-caption .sg-n .sg-arrow .sg-prev .sg-next[data-attention] .sg-replay .sg-dots .sg-dot[aria-current]`, and a class per mark (`.sg-rectangle`, `.sg-underline`, `.sg-arrow-shaft`, `.sg-arrow-head`, `.sg-path`, `.sg-click`).
+The preview loads `style.css`; `build` does not, so include the same rules in the site's stylesheet when publishing. For more than the variables, every class can be restyled: `.sg-caption .sg-n .sg-arrow .sg-prev .sg-next[data-attention] .sg-replay .sg-dots .sg-dot[aria-current]`, the marks `.sg-layer` (all of them), `.sg-ellipse .sg-rectangle .sg-highlight .sg-underline .sg-arrow-shaft .sg-arrow-head .sg-path .sg-type .sg-click` (widths are in image pixels), and `.sg { --sg-duration: .6s; }` for the transition time.
 
 ## Your own steps and transitions
 

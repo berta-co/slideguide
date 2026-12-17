@@ -1,5 +1,5 @@
-/* Layout only: the slideshow fills the element it is mounted in and clips its images to it.
-   Colors, borders, spacing, fonts and the look of the controls belong to the page. Hooks:
+/* Layout first (a default look is at the end): the slideshow fills the element it is mounted in and clips its images to it.
+   Hooks:
    .sg (--sg-duration, data-transition) .sg-viewport .sg-slide .sg-current .sg-leaving .sg-before .sg-after .sg-shot .sg-stage .sg-layer
    (marks, by step:) .sg-ellipse .sg-rectangle .sg-highlight .sg-underline .sg-arrow-shaft .sg-arrow-head .sg-path .sg-type .sg-click .sg-click-dot
    .sg-caption .sg-n .sg-arrow .sg-prev .sg-next[data-attention] .sg-replay .sg-dots .sg-dot[aria-current] */
@@ -16,10 +16,10 @@
 .sg-slide.sg-leaving { visibility: visible; }
 .sg-slide.sg-current { z-index: 1; visibility: visible; }
 @media (prefers-reduced-motion: reduce) { .sg { --sg-duration: 0s; } }
-.sg-shot { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; overflow: clip; container-type: size; }
-/* The stage is the screenshot's own box: it covers the frame, anchored top-left, and what overflows is clipped. The aspect ratio
+.sg-shot { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; overflow: clip; container-type: size; display: flex; justify-content: center; align-items: flex-start; }
+/* The stage is the screenshot's own box: it covers the frame, centered across it and from its top, and what overflows is clipped. The aspect ratio
    (--sg-ar) is set by the player once the image has loaded. Coordinates in the guide are fractions of this box. */
-.sg-stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; /* the camera (zoom, pan) moves it */ aspect-ratio: var(--sg-ar, 1.6); width: max(100cqw, calc(100cqh * var(--sg-ar, 1.6))); }
+.sg-stage { position: relative; flex: none; transform-origin: 0 0; /* the camera (zoom, pan) moves it */ aspect-ratio: var(--sg-ar, 1.6); width: max(100cqw, calc(100cqh * var(--sg-ar, 1.6))); }
 .sg-stage img { display: block; width: 100%; height: 100%; }
 /* What steps draw. Its lines take the text color of .sg by default; set `stroke` / `stroke-width` (in image pixels) on .sg-layer
    or on a step's own class, such as .sg-ellipse. */
@@ -38,3 +38,26 @@
 /* The row of dots is as wide as the slideshow: only the dots take taps, so it does not block what a page puts under it. */
 .sg-dots { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; justify-content: center; pointer-events: none; }
 .sg-dot { pointer-events: auto; }
+
+/* Default look, so a guide is presentable with no CSS of its own. Set the variables to match your app, or restyle any class:
+   every rule here has no specificity (:where), so yours win. */
+:where(.sg-viewport) { background: var(--sg-surface, #fff); color: var(--sg-ink, #17202e); font-family: var(--sg-font, inherit); border: 1px solid #8884; border-radius: var(--sg-radius, 12px); }
+:where(.sg-shot) { background: #8881; }
+:where(.sg-caption) { padding: 1rem 1.25rem 2.25rem; min-height: 5.25rem; line-height: 1.5; border-top: 1px solid #8883; }
+:where(.sg-n) { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; margin-inline-end: .6em; border-radius: 50%; background: var(--sg-accent, #4f46e5); color: #fff; font-weight: 700; font-size: .8em; }
+:where(.sg-arrow, .sg-replay) { display: grid; place-items: center; padding: 0; border: 1px solid #0002; border-radius: 50%; background: #fffe; color: #17202e; cursor: pointer; }
+:where(.sg-arrow) { width: 2.5rem; height: 2.5rem; margin: 0 .6rem; box-shadow: 0 2px 10px #0003; }
+:where(.sg-replay) { width: 2rem; height: 2rem; margin: 0 .75rem .6rem 0; }
+:where(.sg-replay svg) { width: 1.1em; height: 1.1em; }
+:where(.sg-arrow:disabled, .sg-replay:disabled) { opacity: .3; cursor: default; }
+:where(.sg-dots) { gap: .4rem; padding-bottom: .9rem; }
+:where(.sg-dot) { width: .5rem; height: .5rem; padding: 0; border: 0; border-radius: 999px; background: #8886; cursor: pointer; }
+:where(.sg-dot[aria-current]) { width: 1.4rem; background: var(--sg-accent, #4f46e5); }
+:where(.sg-layer) { color: var(--sg-accent, #4f46e5); }
+:where(.sg-highlight) { fill: #ffd60a; fill-opacity: .4; }
+:where(.sg-click) { stroke-width: 6px; }
+:where(.sg-type, .sg-type *) { fill: var(--sg-type-color, #17202e); }
+:where(.sg-type) { font-family: var(--sg-font, system-ui, sans-serif); }
+:where(.sg-next[data-attention]) { border-color: var(--sg-accent, #4f46e5); animation: sg-pulse 1.6s ease-out infinite; }
+@keyframes sg-pulse { 0% { box-shadow: 0 0 0 0 var(--sg-accent, #4f46e5); } 70%, 100% { box-shadow: 0 0 0 .9rem #0000; } }
+@media (prefers-reduced-motion: reduce) { :where(.sg-next[data-attention]) { animation: none; } }

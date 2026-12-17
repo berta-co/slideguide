@@ -6,7 +6,12 @@ import { findConfig } from "./load-config.ts";
 
 const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>slideguide</title>
 <link id="user-css" rel="stylesheet" href="/style.css">
-<style>:where(#guide){width:min(960px,100%);height:70vh}</style>
+<style>
+:where(body){margin:0;padding:1.5rem;background:#f4f5f7;color:#17202e;font-family:system-ui,sans-serif}
+:where(h1){margin:0 0 1rem;font-size:1.25rem;text-align:center}
+/* The frame takes the first screenshot's shape (--ar), so nothing is cropped, as large as the window allows. */
+:where(#guide){--w:min(960px,100vw - 3rem,(100vh - 13rem) * var(--ar,1.6));width:var(--w);height:calc(var(--w) / var(--ar,1.6) + 5.25rem);margin:0 auto}
+</style>
 <h1 id="t"></h1><div id="guide"></div>
 <script type="module">
 import * as sg from "/player.js";
@@ -19,6 +24,9 @@ async function render() {
   if (sg.error) return fail(sg.error);
   if (d.error) return fail(d.error);
   document.getElementById("t").textContent = d.guide.title ?? "";
+  const first = new Image();
+  first.src = new URL(d.guide.slides[0].image, location.origin + "/files/").href;
+  await first.decode().then(() => app.style.setProperty("--ar", first.naturalWidth / first.naturalHeight), () => {});
   ctl = sg.mount(app, d.guide, { base: "/files/", bust: "?t=" + Date.now(), start: ctl?.index ?? 0, config: sg.config });
 }
 await render();

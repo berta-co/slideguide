@@ -85,8 +85,8 @@ On the page, add an element with a height, and the script:
 ```
 
 Every `[data-slideguide]` element gets its own slideshow, so several guides share one script (list them in one `build`, or run `build` again into the same folder).
-Images load from the folder the JSON is in. Add `data-play-when-visible` to hold the steps until the reader scrolls to it. The player brings no look of its own: style it
-with your site's CSS (the `.sg-*` classes below). Upload the folder anywhere that serves static files.
+Images load from the folder the JSON is in. Add `data-play-when-visible` to hold the steps until the reader scrolls to it. It has a default look; match it to your site by setting
+`--sg-accent`, `--sg-font`, `--sg-radius`, `--sg-surface`, `--sg-ink` and `--sg-type-color` on `.sg`, or restyle the `.sg-*` classes below. Upload the folder anywhere that serves static files.
 
 From your own code, the script sets `window.slideguide = { mount, config }`, and `mount(element, guide, { base, config })` works as described under Replay.
 There is no React component yet. The package's `/render`, `/player` and `/element` entries are TypeScript sources for Bun; elsewhere, use the script.

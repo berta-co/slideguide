@@ -30,9 +30,10 @@ export const currentView = (ctx: Pick<StepContext, "state">): View => (ctx.state
 export function viewAt(ctx: Pick<StepContext, "stage">, cx: number, cy: number, z: number): View {
   const frame = ctx.stage.parentElement!;
   const [fw, fh, sw, sh] = [frame.clientWidth, frame.clientHeight, ctx.stage.offsetWidth, ctx.stage.offsetHeight];
+  const rest = (fw - sw) / 2; // the stylesheet centers the stage across the frame; a move is measured from there
   z = clamp(z, Math.min(1, fw / sw, fh / sh), MAX_ZOOM);
   const offset = (c: number, frameSize: number, size: number) => (size * z < frameSize ? (frameSize - size * z) / 2 : clamp(frameSize / 2 - c * size * z, frameSize - size * z, 0));
-  return { z, x: (offset(cx, fw, sw) / sw) * 100, y: (offset(cy, fh, sh) / sh) * 100 };
+  return { z, x: ((offset(cx, fw, sw) - rest) / sw) * 100, y: (offset(cy, fh, sh) / sh) * 100 };
 }
 
 /** The zoom that brings a box (fractions of the image) into the frame, as large as it goes with a margin around it. */

@@ -277,7 +277,7 @@ const html = `&lt;link rel="stylesheet" href="/guide/slideguide.css"&gt;
 
   <section id="style">
     <h2>8. Style it</h2>
-    <p>slideguide only lays things out. Colors, fonts, borders and the look of the marks come from your CSS, and your rules win without <code>!important</code>. In the preview, put them in <code>style.css</code> next to the guide; on your site, in your own stylesheet.</p>
+    <p>A guide has a clean default look. To match your app, set <code>--sg-accent</code>, <code>--sg-font</code>, <code>--sg-radius</code>, <code>--sg-surface</code>, <code>--sg-ink</code> and <code>--sg-type-color</code> on <code>.sg</code>, or restyle any class. Your rules win without <code>!important</code>. In the preview, put them in <code>style.css</code> next to the guide; on your site, in your own stylesheet.</p>
 <pre><code class="language-css">.sg-layer     { color: #e5322d; }              /* all marks */
 .sg-ellipse   { stroke-width: 6px; }           /* in image pixels */
 .sg-highlight { fill: #ffe14d; fill-opacity: .45; }
