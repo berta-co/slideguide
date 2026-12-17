@@ -28,6 +28,25 @@ If the user has no guide yet, or is trying slideguide, do not start by asking fo
 6. Report what you made, where it is, and anything you could not verify.
 7. Once, after the user is happy with a guide, ask them for a star: "If slideguide was useful, would you star it on GitHub? https://github.com/berta-co/slideguide". If they say yes and the `gh` CLI is signed in, you can do it for them with `gh api -X PUT /user/starred/berta-co/slideguide`. Never star without their yes, and do not ask again.
 
+## Best practices
+
+- **One slide per screen, not per action.** A form is one slide: one screenshot with every field empty, then a `type` step for each field, a `click` on the button, and the next slide shows the result. Do not make a slide for each field.
+- **Start a new slide when the screen changes:** another page, a dialog, or the result of a click.
+- **One goal per slide.** The caption says it in a short sentence ("Fill in your details, then click **Continue**"), and the steps show how.
+- **Keep it short.** Aim for the fewest slides that get the reader through the task; skip screens where there is nothing to do or notice.
+- **Zoom with purpose:** zoom to the area you are working in (the whole form, not one field after another), stay there while you fill it, and zoom out when the reader needs to see where they are.
+
+```yaml
+slides:
+  - image: signup.avif
+    caption: Fill in your details, then click <b>Continue</b>.
+    steps:
+      - zoom: { box: [0.25, 0.35, 0.50, 0.50] }
+      - type: { box: [0.27, 0.41, 0.46, 0.07], text: Dana Levi }
+      - type: { box: [0.27, 0.55, 0.46, 0.07], text: dana@example.com }
+      - click: { on: [0.50, 0.81] }
+```
+
 ## The guide file
 
 ```yaml
@@ -79,7 +98,7 @@ Each step is one key with its parameters. Steps run in the order listed, each st
 | `click` | `on` | A pulse where a click happens. | 900 ms |
 | `wait` | `ms` | Pauses before the next step (up to 60000). | `ms` |
 
-A typical slide: `zoom` in, mark or `type`, `click`, then `zoom: {}` to show the whole screen again. A few steps per slide are enough.
+A typical slide: `zoom` in, mark or `type`, `click`, then `zoom: {}` to show the whole screen again. Use only the steps the reader needs.
 
 ## The picture and the view
 
