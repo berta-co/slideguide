@@ -9,13 +9,22 @@ slideguide turns screenshots plus a `.yml` (or `.json`) file into an animated sl
 
 The full guide, with more detail than this file: https://berta-co.github.io/slideguide/#guide
 
+## First time: show a result right away
+
+If the user has no guide yet, or is trying slideguide, do not start by asking for the whole flow. Within a few minutes, show them one working slide:
+
+1. Take one screenshot of the screen they care about most (or use one they already have).
+2. Write a `guide.yml` with that one slide and two steps: `zoom` on the main button or field, then `click` it.
+3. Start the preview and give them the URL.
+4. Only then ask what the full guide should cover, and grow it from there.
+
 ## Workflow
 
 1. Agree on the flow: which screens, in which order, and what the reader should do on each.
-2. Take one screenshot per slide and measure the positions (see "Screenshots and positions").
+2. Take one screenshot per slide and measure the positions (see "Screenshots and positions"; read "The picture and the view" first).
 3. Write `guide.yml` in the same folder as the screenshots.
 4. Check it: `bunx @berta.co/slideguide build guide.yml --out /tmp/slideguide-check`. A mistake exits non-zero and names the field (`slides.0.steps.2.arrow.to.0`). Fix every one.
-5. Look at it: `bunx @berta.co/slideguide dev guide.yml` serves a live preview at `http://localhost:3000` (`PORT` changes it). It keeps running, so start it in the background. Open it in a browser, watch every slide and check that each mark lands on its element. If you cannot open a browser, give the user the URL and say the marks are not checked.
+5. Look at it: `bunx @berta.co/slideguide dev guide.yml` serves a live preview at `http://localhost:3000` (`PORT` changes it). It keeps running, so start it in the background. Open it in a browser, watch every slide, at phone width too, and check that each mark lands on its element and is in view. If you cannot open a browser, give the user the URL and say the marks are not checked.
 6. Report what you made, where it is, and anything you could not verify.
 
 ## The guide file
@@ -46,7 +55,7 @@ slides:
 | `slides` | Required, at least one, shown in order. |
 | `image` | Required. A path relative to the guide, inside its folder, or an `https://` URL. |
 | `caption` | Optional. Text under the picture, also its alt text. Only `<b>` and `<code>` are markup; other tags show as text. |
-| `view` | Optional. Start already zoomed, with no animation: a box `[x, y, width, height]`, or a point `[x, y]` at the image's own scale. |
+| `view` | Optional. Where the slide starts, with no animation: a box `[x, y, width, height]` to zoom on, or a point `[x, y]` to center without zooming. |
 | `steps` | Optional. What happens on the picture, in order. |
 
 A misspelled field in a slide is ignored without an error, so check the spelling. These are all the fields: there is no per-step timing or color (colors come from CSS).
@@ -71,24 +80,61 @@ Each step is one key with its parameters. Steps run in the order listed, each st
 
 A typical slide: `zoom` in, mark or `type`, `click`, then `zoom: {}` to show the whole screen again. A few steps per slide are enough.
 
+## The picture and the view
+
+- Positions are always fractions of the **image**, not of the screen or the page element.
+- The image covers its frame (like CSS `object-fit: cover`, anchored top-left), so when their shapes differ, part of the image is outside the view. That is fine and often wanted: a tall page or a wide dashboard can be toured with `view`, `zoom` and `pan`. Just make sure whatever a step points at is in view at that moment.
+- `zoom` with a `box` brings the whole box into view, with a margin, even if it has to show the image smaller than the frame covers. Marks do not move the view by themselves: `zoom`, `pan` or set `view` first.
+- Aim for the overview to show the screenshot scaled down and a zoom to show it at about its real size (1:1), not enlarged. So take screenshots with more pixels than they will be shown at; device scale factor 2 is a good default. If text is blurry when zoomed, the screenshot is too small. Mark widths are in image pixels, so wider images want wider strokes.
+
 ## Screenshots and positions
 
-Do not eyeball coordinates. Record the screens with a script that measures every element a step points at, in the same moment as the screenshot. Re-run it when the product changes. A working example: https://github.com/berta-co/slideguide/blob/main/example/mock-form/shoot.ts
+Do not eyeball coordinates. Record the screens with a script that measures every element a step points at, in the same moment as the screenshot, and re-run it when the product changes. A starting point (`bun add -d playwright && bunx playwright install chromium`, then `bun capture.ts <url>`):
 
-1. **One viewport size** for all screenshots of a guide (for example 1024x680 or 1280x800), device scale factor 1.
-2. **Script the flow.** One screenshot per slide. Click and type for real *after* the screenshot, so the next slide shows the result.
-3. **Show fields empty** before a `type` step, without placeholder text. slideguide draws the typing.
-4. **Calm the page:** wait for the element, move the mouse away, blur the focused field, turn off CSS animations and transitions.
-5. **Measure right before the screenshot.** Select by something stable (`data-*`, `name`, `id`, role), never by visible text:
+```ts
+import { chromium, type Locator } from "playwright";
 
-   ```js
-   const r = el.getBoundingClientRect();
-   const box = [r.x / innerWidth, r.y / innerHeight, r.width / innerWidth, r.height / innerHeight].map((v) => +v.toFixed(4));
-   const point = [box[0] + box[2] / 2, box[1] + box[3] / 2]; // the middle, for click, pan and arrow
-   ```
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
 
-6. **Keep pictures small:** AVIF or WebP, for example `magick shot.png -quality 45 step-1.avif`. PNG, JPEG, GIF and SVG work too.
-7. **Screens you cannot script** (behind a login, a native app): ask the user for captures at one size, divide pixel positions by the image's size, and note next to them how they were taken.
+/** Where an element is, as fractions of the screenshot. */
+async function box(el: Locator) {
+  const r = (await el.boundingBox())!;
+  const { width, height } = page.viewportSize()!;
+  return [r.x / width, r.y / height, r.width / width, r.height / height].map((v) => +v.toFixed(4));
+}
+
+/** One slide: bring the targets on screen, take the picture, print where they are. */
+async function shot(name: string, targets: Record<string, Locator>) {
+  for (const el of Object.values(targets)) await el.scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+  await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+  await page.screenshot({ path: `${name}.png`, animations: "disabled" });
+  for (const [key, el] of Object.entries(targets)) console.log(name, key, JSON.stringify(await box(el)));
+}
+
+await page.goto(process.argv[2]!);
+const email = page.locator('[name="email"]'); // your app's elements here
+const next = page.getByRole("button");
+await shot("step-1", { email, next });
+await email.fill("dana@example.com"); // act after the picture: the next slide shows the result
+await next.click();
+await shot("step-2", { next: page.getByRole("button") });
+await browser.close();
+```
+
+A point (for `click`, `pan`, `arrow`) is the middle of a box: `[x + width / 2, y + height / 2]`.
+
+- **One viewport size** for all screenshots of a guide.
+- **Targets of one slide must fit on one screen.** If they do not, use a taller viewport or two slides.
+- **Show fields empty** before a `type` step, without placeholder text. slideguide draws the typing.
+- **Calm the page:** wait for data and fonts, and close cookie banners, chat widgets and toasts. Keep the theme and language the same throughout.
+- **No private data.** Guides are usually public: use a demo account and made-up names, and look for emails, tokens and customer data in every picture.
+- **Behind a login:** have the user sign in once, save the session (`page.context().storageState({ path })`), and keep that file out of git.
+- **Select by something stable** (`data-*`, `name`, `id`, role), not by visible text that changes.
+- **Keep pictures small:** AVIF or WebP, for example `magick step-1.png -quality 45 step-1.avif`. PNG, JPEG, GIF and SVG work too.
+- **Screens you cannot script** (a native app): ask the user for captures at one size, divide pixel positions by the image's size, and note next to them how they were taken.
+- **Check the boxes without a browser:** draw one on a copy of the picture, in image pixels, and look at it: `magick step-1.png -fill none -stroke red -strokewidth 4 -draw "rectangle X1,Y1 X2,Y2" check.png`.
 
 ## Put it on a website
 
@@ -96,10 +142,10 @@ Do not eyeball coordinates. Record the screens with a script that measures every
 bunx @berta.co/slideguide build guide.yml --out public/guide
 ```
 
-It writes `slideguide.js`, `slideguide.css`, `guide.json` and the images in `guide/`. They are static files. Add to a page, with a height on the element:
+It writes `slideguide.js`, `slideguide.css`, `guide.json` and the images in `guide/`. They are static files. Add to a page, and give the element a size in the page's CSS (without a height it is invisible). Pick what suits the page:
 
 ```html
-<div data-slideguide="guide/guide.json" style="height: 560px"></div>
+<div class="guide" data-slideguide="guide/guide.json"></div>
 <script src="guide/slideguide.js" defer></script>
 ```
 
@@ -113,7 +159,7 @@ It writes `slideguide.js`, `slideguide.css`, `guide.json` and the images in `gui
 import { toHtml } from "@berta.co/slideguide/render";
 const guide = await Bun.file("public/guide/guide.json").json(); // the built JSON
 const html = `<link rel="stylesheet" href="/guide/slideguide.css">
-<div style="height: 560px">${toHtml(guide, { base: "/guide/" })}</div>
+<div class="guide">${toHtml(guide, { base: "/guide/" })}</div>
 <script src="/guide/slideguide.js" defer></script>`;
 ```
 

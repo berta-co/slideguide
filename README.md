@@ -41,7 +41,7 @@ slides:
     view: [0.2, 0.3, 0.5, 0.4]  # optional: start already zoomed on this box [x, y, width, height], or a point [x, y]
 ```
 
-`view` frames the slide from the first moment, with no animation, and later `zoom` and `pan` steps carry on from it. The box is fitted like `zoom` does (a little margin, never past the image); a point `[x, y]` is centered at the image's own scale, which only shows something when the image is larger than the frame. Leave `view` out to start on the whole image.
+`view` frames the slide from the first moment, with no animation, and later `zoom` and `pan` steps carry on from it. The box is fitted like `zoom` does (the whole box in the frame, with a little margin); a point `[x, y]` is centered with the image covering the frame, which only shows something when the two have different shapes. Leave `view` out to start on the whole image.
 
 Editor autocomplete and validation: start the file with
 
@@ -80,7 +80,7 @@ Guides built together must use the same config (the one next to them, or the def
 On the page, add an element with a height, and the script:
 
 ```html
-<div data-slideguide="guide/guide.json" style="height: 560px"></div>
+<div class="guide" data-slideguide="guide/guide.json"></div>
 <script src="guide/slideguide.js" defer></script>
 ```
 
@@ -101,7 +101,7 @@ import { toHtml } from "@berta.co/slideguide/render";
 
 const guide = await Bun.file("public/guide/guide.json").json(); // the built JSON: it has each image's size
 const html = `<link rel="stylesheet" href="/guide/slideguide.css">
-<div style="height: 560px">${toHtml(guide, { base: "/guide/" })}</div>
+<div class="guide">${toHtml(guide, { base: "/guide/" })}</div>
 <script src="/guide/slideguide.js" defer></script>`;
 ```
 

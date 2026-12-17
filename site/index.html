@@ -197,7 +197,7 @@ slides:
         <tr><td><code>slides</code></td><td>Required. At least one slide, shown in order.</td></tr>
         <tr><td><code>slides[].image</code></td><td>Required. A path relative to the guide file, inside its folder, or an <code>https://</code> URL.</td></tr>
         <tr><td><code>slides[].caption</code></td><td>Optional. Text under the picture; also its alt text. Only <code>&lt;b&gt;</code> and <code>&lt;code&gt;</code> are markup.</td></tr>
-        <tr><td><code>slides[].view</code></td><td>Optional. Start zoomed, with no animation: a box <code>[x, y, width, height]</code>, or a point <code>[x, y]</code> at the image's own scale.</td></tr>
+        <tr><td><code>slides[].view</code></td><td>Optional. Start zoomed, with no animation: a box <code>[x, y, width, height]</code>, or a point <code>[x, y]</code> to center without zooming.</td></tr>
         <tr><td><code>slides[].steps</code></td><td>Optional. What happens on the picture, in order.</td></tr>
       </tbody>
     </table>
@@ -243,7 +243,7 @@ slides:
     <h2>6. Put it on a website</h2>
 <pre><code class="language-sh">bunx @berta.co/slideguide build guide.yml --out public/guide</code></pre>
     <p>The folder gets <code>slideguide.js</code> (the player), <code>slideguide.css</code>, <code>guide.json</code> and the images in <code>guide/</code>. Upload it to any static host. Then add to a page:</p>
-<pre><code class="language-html">&lt;div data-slideguide="guide/guide.json" style="height: 560px"&gt;&lt;/div&gt;
+<pre><code class="language-html">&lt;div class="guide" data-slideguide="guide/guide.json"&gt;&lt;/div&gt;
 &lt;script src="guide/slideguide.js" defer&gt;&lt;/script&gt;</code></pre>
     <ul>
       <li>The element needs a height. The slideshow fills it.</li>
@@ -264,7 +264,7 @@ player.destroy();    // removes the slideshow</code></pre>
 
 const guide = await Bun.file("public/guide/guide.json").json(); // the built JSON has each image's size
 const html = `&lt;link rel="stylesheet" href="/guide/slideguide.css"&gt;
-&lt;div style="height: 560px"&gt;${toHtml(guide, { base: "/guide/" })}&lt;/div&gt;
+&lt;div class="guide"&gt;${toHtml(guide, { base: "/guide/" })}&lt;/div&gt;
 &lt;script src="/guide/slideguide.js" defer&gt;&lt;/script&gt;`;</code></pre>
     <ul>
       <li>The stylesheet link is required here.</li>
@@ -346,7 +346,7 @@ slides:
   <section id="variants">
     <h2>11. Phones and languages</h2>
     <p>A guide is a fixed set of screenshots. For a phone layout or another language, write another guide file (<code>guide-mobile.yml</code>, <code>guide-he.yml</code>) with its own screenshots and boxes, build them together, and let the page choose before the script runs:</p>
-<pre><code class="language-html">&lt;div id="guide" style="height: 560px"&gt;&lt;/div&gt;
+<pre><code class="language-html">&lt;div id="guide" class="guide"&gt;&lt;/div&gt;
 &lt;script&gt;
   guide.dataset.slideguide = matchMedia("(max-width: 600px)").matches ? "guide/guide-mobile.json" : "guide/guide.json";
 &lt;/script&gt;

@@ -22,15 +22,20 @@ export const showView = (stage: HTMLElement, view: View) => void (stage.style.tr
 /** The view a step left, for the next one to start from (the whole image, to begin with). */
 export const currentView = (ctx: Pick<StepContext, "state">): View => (ctx.state.view as View | undefined) ?? IDENTITY;
 
-/** The view that puts the point (cx, cy), fractions of the image, in the middle of the frame at zoom `z`, never showing past the image. */
+/**
+ * The view that puts the point (cx, cy), fractions of the image, in the middle of the frame at zoom `z`, never showing past the image.
+ * Zoom 1 is the image covering the frame. Below that, down to the whole image being visible, the axis that no longer fills the
+ * frame is centered.
+ */
 export function viewAt(ctx: Pick<StepContext, "stage">, cx: number, cy: number, z: number): View {
   const frame = ctx.stage.parentElement!;
   const [fw, fh, sw, sh] = [frame.clientWidth, frame.clientHeight, ctx.stage.offsetWidth, ctx.stage.offsetHeight];
-  z = clamp(z, 1, MAX_ZOOM);
-  return { z, x: (clamp(fw / 2 - cx * sw * z, fw - sw * z, 0) / sw) * 100, y: (clamp(fh / 2 - cy * sh * z, fh - sh * z, 0) / sh) * 100 };
+  z = clamp(z, Math.min(1, fw / sw, fh / sh), MAX_ZOOM);
+  const offset = (c: number, frameSize: number, size: number) => (size * z < frameSize ? (frameSize - size * z) / 2 : clamp(frameSize / 2 - c * size * z, frameSize - size * z, 0));
+  return { z, x: (offset(cx, fw, sw) / sw) * 100, y: (offset(cy, fh, sh) / sh) * 100 };
 }
 
-/** The zoom that makes a box (fractions of the image) fill the frame, with a margin. */
+/** The zoom that brings a box (fractions of the image) into the frame, as large as it goes with a margin around it. */
 export function zoomToFit(ctx: Pick<StepContext, "stage">, w: number, h: number): number {
   const frame = ctx.stage.parentElement!;
   return Math.min(frame.clientWidth / (w * ctx.stage.offsetWidth), frame.clientHeight / (h * ctx.stage.offsetHeight)) / 1.1;
