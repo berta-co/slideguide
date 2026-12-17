@@ -131,16 +131,55 @@ footer p { margin: 0 0 .25rem; }
   .steps td:nth-child(2) { white-space: normal; color: var(--muted); }
 }
 
-/* The pitch's short reasons, and the start of the full guide. */
-.reasons h3 { margin: 1.25rem 0 .25rem; font: 700 1.15rem var(--serif); }
-.reasons h3 + p { margin: 0; }
-.reasons .note { margin-top: 1.25rem; }
+/* The reasons: each gets a picture in the demo's own marker red and highlighter; panels are sized by how much they show. */
+section.why:not(.hero) { max-width: none; }
+.reasons { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; margin: 1.25rem 0 1rem; }
+.reasons article { display: flex; flex-direction: column; padding: 1.5rem; background: var(--paper); border-radius: 14px; }
+.reasons h3 { margin: 0 0 .35rem; font: 700 1.35rem var(--serif); }
+.reasons p { margin: 0; }
+.reasons .fast, .reasons .agents { grid-column: span 4; }
+.reasons .free, .reasons .light { grid-column: span 2; }
+.reasons .tiny { grid-column: 1 / -1; background: var(--ink); color: #fff; }
+.art { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .6rem; min-height: 11rem; margin-bottom: 1.25rem; }
+.art svg .mark { fill: none; stroke: var(--marker); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.flow { flex-direction: row; flex-wrap: wrap; }
+.flow > svg { width: 10rem; }
+.flow .paper { fill: var(--ground); stroke: var(--line); }
+.flow .wire { stroke: #17202e33; stroke-width: 6; stroke-linecap: round; }
+.flow .button { fill: var(--ink); }
+.flow code { padding: .8rem 1rem; border-radius: 8px; background: var(--ink); color: #dfe6f2; font: .8rem/1.6 var(--mono); white-space: pre; }
+.plus { font: 700 2rem var(--serif); color: var(--muted); }
+.done { padding: .5rem 1rem; border: 3px solid var(--marker); border-radius: 50%; font: 700 1.15rem var(--serif); transform: rotate(-6deg); }
+.price { position: relative; padding: .4rem 2rem; font: 800 4.5rem/1 var(--serif); }
+.price svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.gone { color: var(--muted); font-size: .95rem; }
+.gone s { margin: 0 .3rem; text-decoration: 2px line-through var(--marker); }
+.weight { font: 800 4.5rem/1 var(--serif); letter-spacing: -.03em; }
+.weight mark { padding: 0 .15em; color: inherit; background: linear-gradient(transparent 52%, var(--highlighter) 52% 92%, transparent 92%); }
+.chat { align-items: stretch; }
+.chat span { max-width: 85%; padding: .7rem 1rem; border-radius: 14px; }
+.chat .you { align-self: flex-end; background: var(--ink); color: #fff; border-bottom-right-radius: 3px; }
+.chat .agent { align-self: flex-start; background: var(--ground); border-bottom-left-radius: 3px; }
+.bars { margin: 1.5rem 0 1rem; }
+.bars div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-items: center; margin-bottom: .6rem; }
+.bars dd { display: flex; align-items: center; gap: .75rem; margin: 0; padding-right: 5rem; font: 800 1.5rem var(--serif); white-space: nowrap; }
+.bar { flex: none; height: 2rem; border-radius: 4px; background: var(--highlighter); }
+.bars div + div .bar { background: var(--marker); }
+.reasons .tiny .note { color: #9fb0cb; }
+.starcta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; margin-top: 2rem; padding: 1.75rem 2rem; background: var(--highlighter); border: 3px solid var(--ink); border-radius: 14px; }
+.starcta p { margin: 0; font-size: 1.05rem; }
+.starcta strong { display: block; font: 700 1.75rem/1.25 var(--serif); }
+.starcta a { display: inline-flex; align-items: center; gap: .6rem; padding: .9rem 1.6rem; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+.starcta a:hover { background: var(--marker); color: #fff; }
+.starcta svg { width: 1.4rem; fill: var(--highlighter); }
+@media (max-width: 900px) { .reasons article { grid-column: 1 / -1 !important; } }
+
+/* The quickstart and the full guide. */
 .part { padding-top: 3rem; border-top: 3px solid var(--ink); }
 section li { margin: 0 0 .35rem; }
 td code { overflow-wrap: anywhere; }
 
 .star img { display: block; width: auto; height: 20px; }
 .top nav .star { align-self: center; }
-p .star { display: inline-block; }
 .trusted { display: inline-flex; align-items: center; gap: .75rem; font: 700 1.5rem var(--serif); color: inherit; text-decoration: none; }
 .trusted:hover span { text-decoration: underline; }

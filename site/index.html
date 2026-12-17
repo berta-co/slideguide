@@ -48,7 +48,68 @@
 
   <!--DEMO:guide.yml-->
 
-  <section id="quickstart">
+  <section class="why" aria-labelledby="why">
+    <h2 id="why">Why slideguide</h2>
+    <div class="reasons">
+      <article class="fast">
+        <div class="art flow" aria-hidden="true">
+          <svg viewBox="0 0 120 84"><rect class="paper" x="1" y="1" width="118" height="82" rx="6"/><path class="wire" d="M16 20h52M16 36h88M16 50h88"/><rect class="button" x="16" y="62" width="34" height="11" rx="3"/><ellipse class="mark" cx="33" cy="68" rx="27" ry="12" transform="rotate(-6 33 68)"/></svg>
+          <span class="plus">+</span>
+          <code>- ellipse:
+    box: [.1, .7, .3, .2]</code>
+          <span class="plus">=</span>
+          <span class="done">your guide</span>
+        </div>
+        <h3>Fast to generate</h3>
+        <p>Nothing to record or edit. Take screenshots, write a few lines, run one command. When the product changes, retake a screenshot or fix a number.</p>
+      </article>
+      <article class="free">
+        <div class="art" aria-hidden="true">
+          <span class="price">$0<svg viewBox="0 0 160 90" preserveAspectRatio="none"><path class="mark" d="M120 14C70-2 10 14 8 46s40 40 82 36 66-22 62-44S112 8 62 14"/></svg></span>
+          <span class="gone"><s>account</s> <s>seats</s> <s>watermark</s></span>
+        </div>
+        <h3>Free</h3>
+        <p>Open source under the MIT license. No account, no seats, no watermark, no hosted service.</p>
+      </article>
+      <article class="light">
+        <div class="art" aria-hidden="true">
+          <span class="weight"><mark>9 KB</mark></span>
+          <span class="gone">gzipped, no framework</span>
+        </div>
+        <h3>Lightweight</h3>
+        <p>The player is one script, about 9 KB gzipped, with no framework. It draws with your own CSS.</p>
+      </article>
+      <article class="agents">
+        <div class="art chat" aria-hidden="true">
+          <span class="you">Write a slideguide for the sign-up flow.</span>
+          <span class="agent">I took the screenshots and wrote <code>guide.yml</code>. The preview is running.</span>
+        </div>
+        <h3>Made for AI agents</h3>
+        <p>A guide is plain text with a JSON Schema, and errors name the field that is wrong, so your coding agent can write it and fix it.</p>
+      </article>
+      <article class="tiny">
+        <h3>Tiny to host</h3>
+        <p>Plain static files on any server. Here is the sign-up demo above next to the same 20 seconds as a video.</p>
+        <dl class="bars">
+          <div><dt>slideguide</dt><dd><span class="bar" style="width: 4.5%"></span>32 KB</dd></div>
+          <div><dt>video</dt><dd><span class="bar" style="width: 100%"></span>0.7 MB</dd></div>
+        </dl>
+        <p class="note">The 32 KB are 2 KB of text, 21 KB of screenshots and the 9 KB player.</p>
+      </article>
+    </div>
+    <p class="note">It does not record a voice-over or show the real app moving. Use a video for that.</p>
+    <div class="starcta">
+      <p><strong>Like it? Star slideguide on GitHub.</strong> It helps others find it.</p>
+      <a href="https://github.com/berta-co/slideguide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.6 7 .8-5.2 4.9 1.4 7.1L12 17.8l-6.2 3.6 1.4-7.1L2 9.4l7-.8z"/></svg>Star on GitHub</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Trusted by</h2>
+    <p><a class="trusted" href="https://berta.co" target="_blank" rel="noopener"><img src="berta-logo.svg" alt="" width="48" height="48"><span>berta.co</span></a></p>
+  </section>
+
+  <section class="part" id="quickstart">
     <h2>Quickstart with your coding agent</h2>
     <p>You need <a href="https://bun.sh">Bun</a> 1.2.21 or later, and a coding agent such as Claude Code.</p>
     <p><strong>1. Teach your agent slideguide.</strong> Run this in your project:</p>
@@ -61,32 +122,6 @@ Take the screenshots with a script, so we can retake them later.</code></pre>
 <pre><code class="language-sh">bunx @berta.co/slideguide dev guide.yml</code></pre>
     <p>Then say what to fix, for example: "zoom in on the button on slide 2".</p>
     <p><strong>4. Publish.</strong> Ask the agent to "add the guide to our help page".</p>
-  </section>
-
-  <section class="reasons">
-    <h2>Why slideguide</h2>
-    <h3>Free</h3>
-    <p>Open source under the MIT license. No account, no seats, no watermark, no hosted service.</p>
-    <h3>Lightweight</h3>
-    <p>The player is one script, about 9 KB gzipped, with no framework. It draws with your own CSS.</p>
-    <h3>Fast to generate</h3>
-    <p>Nothing to record or edit. Take screenshots, write a few lines, run one command. When the product changes, retake a screenshot or fix a number.</p>
-    <h3>Tiny to host</h3>
-    <p>Plain static files on any server. The sign-up demo above is 2 KB of text, 21 KB of screenshots and the player. The same 20 seconds as a video is 0.7 MB.</p>
-    <h3>Made for AI agents</h3>
-    <p>A guide is plain text with a JSON Schema, and errors name the field that is wrong. Ask your coding agent to <q>write a slideguide for the sign-up flow</q>.</p>
-    <p class="note">It does not record a voice-over or show the real app moving. Use a video for that.</p>
-  </section>
-
-  <section>
-    <h2>Star us on GitHub</h2>
-    <p>If slideguide saves you a re-recording, give it a star. It helps others find it.</p>
-    <p><a class="star" href="https://github.com/berta-co/slideguide"><img src="https://img.shields.io/github/stars/berta-co/slideguide?style=social" alt="Star slideguide on GitHub" height="20"></a></p>
-  </section>
-
-  <section>
-    <h2>Trusted by</h2>
-    <p><a class="trusted" href="https://berta.co" target="_blank" rel="noopener"><img src="berta-logo.svg" alt="" width="48" height="48"><span>berta.co</span></a></p>
   </section>
 
   <section class="part" id="guide">
