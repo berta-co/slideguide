@@ -40,9 +40,10 @@
     <h1>Turn screenshots into an animated, annotated guide.</h1>
     <p class="lede">Showing people how to use your product usually means a video to re-record, or a paid service to keep up to date. Both go stale the day your UI changes. slideguide is a small text file next to your code: it zooms into your screenshots, circles, points and types, one step after another.</p>
     <div class="install">
-      <code id="install-cmd">bunx @berta.co/slideguide dev guide.yml</code>
+      <code id="install-cmd">bunx @berta.co/slideguide@latest skill --project</code>
       <button type="button" data-copy="#install-cmd">Copy</button>
     </div>
+    <p class="note">Run it in your project, then ask your coding agent: "Show me a first slideguide of my app".</p>
     <p class="note">Needs <a href="https://bun.sh">Bun</a> 1.2.21 or later. <a href="#quickstart">Quickstart with your coding agent</a>. Are you an AI agent? <a href="#guide">Read the guide</a>.</p>
   </section>
 
@@ -105,9 +106,8 @@
     <p><strong>1. Teach your agent slideguide.</strong> Run this in your project:</p>
 <pre><code class="language-sh">bunx @berta.co/slideguide@latest skill --project</code></pre>
     <p>That installs a skill for Claude Code. With another agent, tell it to read <code>https://berta-co.github.io/slideguide/#guide</code>.</p>
-    <p><strong>2. Ask for a guide.</strong> Say which flow, and where your app runs:</p>
-<pre><code class="language-sh">Write a slideguide for signing up. The app runs at http://localhost:8080.
-Take the screenshots with a script, so we can retake them later.</code></pre>
+    <p><strong>2. Ask for a guide.</strong> Restart the agent if it was already running, then ask:</p>
+<pre><code class="language-sh">Show me a first slideguide of my app</code></pre>
     <p><strong>3. Watch it and ask for changes.</strong> The agent can start the preview for you, or run it yourself and open <code>http://localhost:3000</code>:</p>
 <pre><code class="language-sh">bunx @berta.co/slideguide dev guide.yml</code></pre>
     <p>Then say what to fix, for example: "zoom in on the button on slide 2".</p>

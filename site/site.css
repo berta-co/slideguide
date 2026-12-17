@@ -42,7 +42,7 @@ h1 {
 }
 .lede { margin: 0 0 1.75rem; font-size: 1.1875rem; max-width: 40rem; color: #2b3548; }
 
-.install { display: flex; max-width: 33rem; background: var(--ink); color: #fff; border-radius: 6px; overflow: hidden; }
+.install { display: flex; max-width: 41rem; background: var(--ink); color: #fff; border-radius: 6px; overflow: hidden; }
 .install code { flex: 1; padding: .85rem 1rem; font: .95rem var(--mono); overflow-x: auto; white-space: nowrap; }
 .install button {
   border: 0; border-left: 1px solid #fff3; padding: 0 1.1rem; min-width: 6.5rem;
