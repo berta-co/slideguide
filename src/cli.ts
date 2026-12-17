@@ -35,7 +35,7 @@ if (command === "dev" && file) {
 
 Next:
   1. Start Claude Code ${file === "--project" ? "in this folder" : "in your project"} (restart it if it is already running).
-  2. Ask: "Show me a first slideguide of my app at http://localhost:8080" (use your app's address, or give it a screenshot).
+  2. Ask: "Show me a first slideguide of my app"
   3. Open the preview link it gives you, then say what to change or which other screens to add.`);
 } else {
   console.error("Usage: slideguide dev <guide.yml|guide.json>\n       slideguide build <guide.yml|guide.json>... [--out <folder>]\n       slideguide schema <guide.yml|guide.json>\n       slideguide skill [--project]");
