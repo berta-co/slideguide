@@ -1,6 +1,6 @@
 ---
 name: slideguide
-description: Write an animated, annotated screenshot guide (zoom, ellipse, arrow, typing, click) as a slideguide .yml file, check it, preview it and put it on a website. Use when asked for a how-to guide, walkthrough, product tour or tutorial made from screenshots, or to update one.
+description: Write an animated, annotated screenshot guide (zoom, ellipse, arrow, typing, click) as a slideguide .yml file, check it, preview it, put it on a website or export it as an MP4 video. Use when asked for a how-to guide, walkthrough, product tour or tutorial made from screenshots, or to update one.
 ---
 
 # slideguide
@@ -186,6 +186,18 @@ const html = `<link rel="stylesheet" href="/guide/slideguide.css">
 ```
 
 Options: `base`, `start`, `playWhenVisible`, `labels` (to translate the controls). There are no React, Next.js or Hono components yet.
+
+## Make a video
+
+When the user wants a file to upload or send (a demo video, a social post, a review that asks for a video):
+
+```sh
+bunx @berta.co/slideguide video guide.yml --out demo.mp4
+```
+
+It plays the guide in headless Chrome and writes a silent MP4: each slide stays 3 seconds after its steps, so add `wait` steps where the viewer needs longer. The frame takes the first picture's shape, so keep all screenshots the same size. `style.css` next to the guide applies. It needs Chrome or Chromium (`CHROME_PATH`) and ffmpeg; if one is missing, say which and let the user install it. There are no options for music, frame size or timing.
+
+A video made from screenshots is a slideshow, not a screen recording. Where someone requires a recording of the live app, say so.
 
 ## Looks
 

@@ -30,17 +30,24 @@ format. Other producers (an editor UI, other recorders) can emit the same format
 
 ## Non-goals
 
-- No screenshot capture, browser automation or Playwright dependency.
+- No screenshot capture and no Playwright dependency. The only browser the package drives is for `slideguide video`, to play the built guide.
 - No content: no captions, translations or sample data belong to the package. (Caption text is the
   author's; the package only renders it.)
 - No visual editor and no click-to-pick tool for target positions. Authors type fractions by hand.
-- No video/PDF export in v1 (it needs Chrome and ffmpeg). Berta keeps `walkthrough/video.tsx` for now.
+- No PDF export. Video export came after v1, as the basic `slideguide video` command (see below); Berta keeps `walkthrough/video.tsx` for its feed formats and music.
 
 ## Anti-goals
 
 - A format only one tool can write. A good `.yml` must be easy for an agent to produce without
   seeing the code.
 - Heavy installs for React users: the React build must not pull in dev-server or build tooling.
+
+## Video export (0.0.10)
+
+`slideguide video <guide> [--out file.mp4]` builds the guide, plays it in headless Chrome and encodes the screencast with ffmpeg
+(`src/video.ts`). Chrome is driven over its debugging protocol, so there is no new dependency; Chrome and ffmpeg are needed only by
+this command. A slide is done when the player says `sg:done`, then it is held for 3 seconds. The frame takes the first picture's shape.
+No options for music, size or timing: add them when someone needs them.
 
 ## Constraints
 
@@ -136,6 +143,6 @@ owner says otherwise); whether the first publish waits for step 7.
 ## Calls made without the owner's confirmation
 
 - Name `slideguide` is a placeholder.
-- Video/PDF export is out of v1.
+- Video/PDF export was out of v1. MP4 export was added in 0.0.10; PDF is still out.
 - `js` target references images by URL rather than inlining them.
 - MIT license.

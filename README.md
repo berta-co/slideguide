@@ -116,6 +116,19 @@ const html = `<link rel="stylesheet" href="/guide/slideguide.css">
 `bun example/plain/server.ts` runs a working example. In the browser, `attach(element, { config })` (from `@berta.co/slideguide/player`, or
 `window.slideguide.attach`) does what `<slide-guide>` does for markup you place yourself, and returns the same controller as `mount`.
 
+## Make a video
+
+```sh
+slideguide video guide.yml                      # writes guide.mp4 where you run it
+slideguide video guide.yml --out public/demo.mp4
+```
+
+Plays the guide in headless Chrome, one slide after the other (each stays 3 seconds after its steps are done), and encodes it as a silent H.264 MP4.
+The frame takes the first picture's shape, plus the caption under it, at up to 1920 pixels wide. A `style.css` next to the guide applies, as in the preview.
+The guide's `slideguide.config.*` applies too.
+
+This one command needs [Chrome](https://www.google.com/chrome/) or Chromium (set `CHROME_PATH` if it is not found) and [ffmpeg](https://ffmpeg.org) on your machine. Nothing else in slideguide does.
+
 ## Steps
 
 A slide can have `steps`: things that happen on its screenshot once the slide is revealed (after its transition). They run in the
